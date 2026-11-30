@@ -619,6 +619,145 @@
       vertical-align: top;
     }
 
+    /* Slick 14-Allergen Matrix Table */
+    .allergen-legend-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 0.9rem;
+      padding: 0.65rem 0.9rem;
+      background: #f8f9fe;
+      border: 1px solid var(--argon-border);
+      border-radius: var(--argon-radius);
+    }
+    .allergen-matrix-wrap {
+      border: 1px solid var(--argon-border);
+      border-radius: var(--argon-radius);
+      overflow-x: auto;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(50, 50, 93, 0.04);
+    }
+    table.allergen-matrix-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      text-align: left;
+    }
+    table.allergen-matrix-table th {
+      background: #f6f9fc;
+      color: var(--argon-muted);
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.7rem 0.55rem;
+      border-bottom: 2px solid var(--argon-border);
+      border-right: 1px solid #edf2f7;
+    }
+    table.allergen-matrix-table th.alg-col-header {
+      text-align: center;
+      min-width: 78px;
+      line-height: 1.25;
+      vertical-align: middle;
+    }
+    table.allergen-matrix-table th.alg-col-active {
+      background: #eef2ff;
+      color: var(--argon-heading);
+      border-bottom-color: #c7d2fe;
+    }
+    table.allergen-matrix-table th.alg-col-unused {
+      opacity: 0.55;
+    }
+    table.allergen-matrix-table td {
+      padding: 0.8rem 0.55rem;
+      border-bottom: 1px solid #edf2f7;
+      border-right: 1px solid #f1f5f9;
+      font-size: 0.82rem;
+      vertical-align: middle;
+      transition: background-color 0.15s ease;
+    }
+    table.allergen-matrix-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    table.allergen-matrix-table tbody tr:hover td {
+      background-color: #f8fafc;
+    }
+    table.allergen-matrix-table th.alg-sticky-col,
+    table.allergen-matrix-table td.alg-sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #ffffff;
+      min-width: 240px;
+      max-width: 300px;
+      padding: 0.85rem 1rem;
+      border-right: 2px solid var(--argon-border);
+      box-shadow: 4px 0 10px -4px rgba(50, 50, 93, 0.08);
+      vertical-align: top;
+    }
+    table.allergen-matrix-table th.alg-sticky-col {
+      background: #f6f9fc;
+      z-index: 3;
+      vertical-align: middle;
+      font-size: 0.72rem;
+    }
+    table.allergen-matrix-table tbody tr:hover td.alg-sticky-col {
+      background: #f8fafc;
+    }
+    .alg-cell-contains {
+      background: rgba(245, 54, 92, 0.07) !important;
+      text-align: center;
+    }
+    .alg-cell-may {
+      background: rgba(251, 99, 64, 0.08) !important;
+      text-align: center;
+    }
+    .alg-cell-none {
+      text-align: center;
+      color: #cbd5e1;
+      font-size: 1rem;
+    }
+    .alg-cell-unused {
+      opacity: 0.5;
+    }
+    .alg-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .alg-pill-contains { background: #f5365c; color: #ffffff; }
+    .alg-pill-may { background: #fb6340; color: #ffffff; }
+    .alg-summary-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .alg-chip {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .alg-chip-contains { background: #fff0f3; color: #c51f46; border: 1px solid #fecdd3; }
+    .alg-chip-may { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+    @media (max-width: 768px) {
+      table.allergen-matrix-table th.alg-sticky-col,
+      table.allergen-matrix-table td.alg-sticky-col {
+        min-width: 175px;
+        max-width: 205px;
+        padding: 0.7rem 0.75rem;
+      }
+    }
+
     /* Executive Audit Cards */
     .record-item {
       border: 1px solid var(--argon-border);
@@ -1989,13 +2128,26 @@
       </div>
 
       <div class="card">
+        <div class="card-header">
+          <h3>🍕 Menu 14-Allergen Matrix</h3>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-secondary no-print" id="btn-toggle-active-allergens" onclick="toggleActiveAllergensOnly()">🎯 Show Active Only</button>
+            <button type="button" class="btn btn-sm btn-primary owner-only no-print" onclick="openAddMenuItemModal()">+ Add Menu Item</button>
+          </div>
+        </div>
         <div class="card-body">
-          <p style="margin-top:0; font-size:0.85rem;">
-            <strong>Confirmed Kitchen Allergens:</strong> <span class="badge badge-danger">Cereals containing Gluten (Wheat Flour)</span> <span class="badge badge-danger">Milk (Mozzarella)</span>.
-            Never guess allergens from a product name.
-          </p>
-          <div class="table-responsive">
-            <table class="argon-table" id="allergen-matrix-table"></table>
+          <div class="allergen-legend-bar">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:0.78rem;">
+              <span><span class="alg-pill alg-pill-contains">● CONTAINS</span> Present as ingredient</span>
+              <span><span class="alg-pill alg-pill-may">▲ MAY</span> Shared-kitchen cross-contact</span>
+              <span style="color:var(--argon-muted);"><strong>·</strong> Not present</span>
+            </div>
+            <div style="font-size:0.75rem; color:var(--argon-muted);">
+              <em>Active menu allergens are highlighted; scroll right for all 14.</em>
+            </div>
+          </div>
+          <div class="allergen-matrix-wrap">
+            <table class="allergen-matrix-table" id="allergen-matrix-table"></table>
           </div>
         </div>
       </div>
@@ -5731,27 +5883,125 @@
     /********************************************************************
      * 7. EDITABLE 14 ALLERGENS MATRIX & INGREDIENT REGISTER
      ********************************************************************/
+    const ALLERGEN_DISPLAY_META = {
+      'Cereals (Gluten)': { icon: '🌾', short: 'Gluten' },
+      'Crustaceans': { icon: '🦐', short: 'Crustaceans' },
+      'Eggs': { icon: '🥚', short: 'Eggs' },
+      'Fish': { icon: '🐟', short: 'Fish' },
+      'Peanuts': { icon: '🥜', short: 'Peanuts' },
+      'Soybeans': { icon: '🫘', short: 'Soya' },
+      'Milk': { icon: '🥛', short: 'Milk' },
+      'Nuts': { icon: '🌰', short: 'Tree Nuts' },
+      'Celery': { icon: '🥬', short: 'Celery' },
+      'Mustard': { icon: '🟡', short: 'Mustard' },
+      'Sesame': { icon: '🌱', short: 'Sesame' },
+      'Sulphites': { icon: '🍷', short: 'Sulphites' },
+      'Lupin': { icon: '🌸', short: 'Lupin' },
+      'Molluscs': { icon: '🐚', short: 'Molluscs' }
+    };
+    let showActiveAllergensOnly = false;
+
+    function toggleActiveAllergensOnly() {
+      showActiveAllergensOnly = !showActiveAllergensOnly;
+      const btn = document.getElementById('btn-toggle-active-allergens');
+      if (btn) {
+        btn.textContent = showActiveAllergensOnly ? '📋 Show All 14 Allergens' : '🎯 Show Active Only';
+        btn.className = showActiveAllergensOnly ? 'btn btn-sm btn-primary no-print' : 'btn btn-sm btn-secondary no-print';
+      }
+      renderAllergensTab();
+    }
+
+    function confirmRemoveMenuItem(idx) {
+      if (!isOwnerSessionActive) {
+        showToast('🔒 Read-Only Mode: Removing menu items is locked.', true);
+        return false;
+      }
+      const item = appState.menuAllergens[idx];
+      if (!item) return;
+      openModal(
+        `Remove Menu Item`,
+        `<p>Are you sure you want to remove <strong>${escapeHtml(item.pizza)}</strong> from the 14-Allergen Menu Matrix?</p>
+         <p style="font-size:0.8rem; color:var(--argon-muted); margin-bottom:0;">Previously signed food safety logs and archives will remain untouched.</p>`,
+        `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+         <button class="btn btn-danger" id="confirm-remove-menu-btn">🗑️ Yes, Remove Item</button>`
+      );
+      document.getElementById('confirm-remove-menu-btn').onclick = () => {
+        const removedName = item.pizza;
+        appState.menuAllergens.splice(idx, 1);
+        saveState();
+        closeModal();
+        showToast(`Removed "${removedName}" from allergen matrix.`);
+      };
+    }
+
     function renderAllergensTab() {
       const table = document.getElementById('allergen-matrix-table');
-      const headerCells = UK_14_ALLERGENS.map(a => `<th style="font-size:0.62rem; padding:6px;">${a}</th>`).join('');
-      const rows = appState.menuAllergens.map((item, idx) => {
-        const cells = UK_14_ALLERGENS.map(a => {
-          if (item.contains.includes(a)) return `<td style="padding:6px; text-align:center;"><span class="badge badge-danger">CONTAINS</span></td>`;
-          if (item.mayContain.includes(a)) return `<td style="padding:6px; text-align:center;"><span class="badge badge-warning">MAY CONTAIN</span></td>`;
-          return `<td style="padding:6px; text-align:center; color:#ccc;">—</td>`;
-        }).join('');
-        return `
-          <tr>
-            <td>
-              <strong>${item.pizza}</strong>
-              <div style="font-size:0.72rem; color:var(--argon-muted);">${item.notes}</div>
-              <button class="btn btn-sm btn-secondary owner-only no-print" style="margin-top:4px;" onclick="openEditMenuAllergenModal(${idx})">Edit Allergens</button>
-            </td>
-            ${cells}
-          </tr>`;
+      const items = appState.menuAllergens || [];
+
+      // Determine which of the 14 allergens are active across the current menu
+      const activeSet = new Set();
+      items.forEach(it => {
+        (it.contains || []).forEach(a => activeSet.add(a));
+        (it.mayContain || []).forEach(a => activeSet.add(a));
+      });
+
+      const visibleAllergens = (showActiveAllergensOnly && activeSet.size > 0)
+        ? UK_14_ALLERGENS.filter(a => activeSet.has(a))
+        : UK_14_ALLERGENS;
+
+      const headerCells = visibleAllergens.map(a => {
+        const meta = ALLERGEN_DISPLAY_META[a] || { icon: '•', short: a };
+        const isActive = activeSet.has(a);
+        return `<th class="alg-col-header ${isActive ? 'alg-col-active' : 'alg-col-unused'}" title="${escapeHtml(a)}">
+          <div style="font-size:1rem; margin-bottom:2px;">${meta.icon}</div>
+          <div>${escapeHtml(meta.short)}</div>
+        </th>`;
       }).join('');
 
-      table.innerHTML = `<thead><tr><th>Menu Item</th>${headerCells}</tr></thead><tbody>${rows}</tbody>`;
+      const rows = items.length === 0
+        ? `<tr><td colspan="${visibleAllergens.length + 1}" style="text-align:center; padding:1.5rem; color:var(--argon-muted);">No menu items added yet. Click "+ Add Menu Item" above to add your first pizza.</td></tr>`
+        : items.map((item, idx) => {
+            const containsList = item.contains || [];
+            const mayList = item.mayContain || [];
+
+            const summaryChips = [
+              ...containsList.map(a => {
+                const m = ALLERGEN_DISPLAY_META[a] || { icon: '', short: a };
+                return `<span class="alg-chip alg-chip-contains">${m.icon} ${escapeHtml(m.short)}</span>`;
+              }),
+              ...mayList.map(a => {
+                const m = ALLERGEN_DISPLAY_META[a] || { icon: '', short: a };
+                return `<span class="alg-chip alg-chip-may">May: ${escapeHtml(m.short)}</span>`;
+              })
+            ].join('');
+
+            const cells = visibleAllergens.map(a => {
+              const isColActive = activeSet.has(a);
+              if (containsList.includes(a)) {
+                return `<td class="alg-cell-contains"><span class="alg-pill alg-pill-contains">● CONTAINS</span></td>`;
+              }
+              if (mayList.includes(a)) {
+                return `<td class="alg-cell-may"><span class="alg-pill alg-pill-may">▲ MAY</span></td>`;
+              }
+              return `<td class="alg-cell-none ${isColActive ? '' : 'alg-cell-unused'}">·</td>`;
+            }).join('');
+
+            return `
+              <tr>
+                <td class="alg-sticky-col">
+                  <div style="font-weight:700; color:var(--argon-heading); font-size:0.9rem;">${escapeHtml(item.pizza)}</div>
+                  ${item.notes ? `<div style="font-size:0.74rem; color:var(--argon-muted); margin-top:2px; line-height:1.35;">${escapeHtml(item.notes)}</div>` : ''}
+                  ${summaryChips ? `<div class="alg-summary-chips">${summaryChips}</div>` : `<div style="font-size:0.7rem; color:#38a169; margin-top:4px; font-weight:600;">✓ None of the 14 allergens</div>`}
+                  <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;" class="owner-only no-print">
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="openEditMenuAllergenModal(${idx})">✏️ Edit</button>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="confirmRemoveMenuItem(${idx})">🗑️ Remove</button>
+                  </div>
+                </td>
+                ${cells}
+              </tr>`;
+          }).join('');
+
+      table.innerHTML = `<thead><tr><th class="alg-sticky-col">Menu Item &amp; Allergen Summary</th>${headerCells}</tr></thead><tbody>${rows}</tbody>`;
 
       const ingBody = document.getElementById('ingredient-allergen-body');
       ingBody.innerHTML = appState.ingredientRegister.map((ing, idx) => `
