@@ -2059,6 +2059,11 @@
                   <td>Safe working environment, burn/manual-handling controls, fire fighting equipment, and reporting of specified gas/workplace incidents under RIDDOR.</td>
                   <td>1m non-combustible Gozney perimeter, heat-resistant handling, safe flour sack lifting, BS EN 1869 fire blanket + BS EN 3 extinguisher at exit, RIDDOR incident awareness.</td>
                 </tr>
+                <tr>
+                  <td><strong>Water Supply (Water Quality) Regs 2018 (Wales) &amp; Pests Act 1949</strong></td>
+                  <td>Potable mains water supply for dough, washing &amp; ice; premises kept pest-proofed and free from domestic animals in food areas.</td>
+                  <td>Welsh Water mains potable supply throughout; closed doors/windows &amp; sealed dry-goods tubs against pests; strict zero-pet exclusion in kitchen.</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -2520,7 +2525,10 @@
               </select>
             </div>
           </div>
-          <button type="button" class="btn btn-primary" onclick="createEhoInspectionLink()">🔗 Generate Inspector Link</button>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="createEhoInspectionLink()">🔗 Generate Inspector Link</button>
+            <button type="button" class="btn btn-info" onclick="previewEhoModeAsOwner()">👁️ Preview EHO Inspector View</button>
+          </div>
 
           <h4 style="margin-top:1.5rem; margin-bottom:0.5rem; color:var(--argon-heading); font-size:0.9rem;">Active Inspector Links</h4>
           <div class="table-responsive">
@@ -6722,19 +6730,26 @@
 
     function drawStandardPdfBanner(doc, reportTitle, reportSubtitle) {
       const pageW = doc.internal.pageSize.getWidth();
+      const maxTextW = pageW - 96;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      const subLines = doc.splitTextToSize(sanitizeForPdf(reportSubtitle), maxTextW);
+      const bannerH = subLines.length > 1 ? 56 : 46;
+
       // Deep Indigo Brand Header Banner
       doc.setFillColor(36, 10, 94);
-      doc.roundedRect(36, 24, pageW - 72, 46, 5, 5, 'F');
+      doc.roundedRect(36, 24, pageW - 72, bannerH, 5, 5, 'F');
 
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(13);
+      doc.setFontSize(12.5);
       doc.setTextColor(255, 255, 255);
-      doc.text(sanitizeForPdf(reportTitle), 48, 44);
+      doc.text(sanitizeForPdf(reportTitle), 48, 43);
 
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8.5);
+      doc.setFontSize(8);
       doc.setTextColor(215, 222, 255);
-      doc.text(sanitizeForPdf(reportSubtitle), 48, 59);
+      doc.text(subLines, 48, 57);
+      return 24 + bannerH;
     }
 
     function createRecordsPDFBytes(recordsList) {
@@ -6872,6 +6887,7 @@
 
       doc.autoTable({
         startY: 106,
+        rowPageBreak: 'avoid',
         margin: { left: 36, right: 36, bottom: 38 },
         head: [['Date & ID', 'Record Type', 'Temperatures & Batch Info', 'HACCP & SFBB Controls Verified', 'Exceptions, Corrective Actions & Notes', 'Signed (UK)']],
         body: tableRows,
@@ -6953,7 +6969,7 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
 
-      drawStandardPdfBanner(
+      const bannerBottom = drawStandardPdfBanner(
         doc,
         'THE WAH PIZZA CO. - WRITTEN HACCP PLAN & SFBB SAFE METHODS',
         `Operator: David Beeston (Level 2 Certified) | Cardiff Home Pickup Pop-Up | Authority: Cardiff Council (SRS) | Generated: ${getUKTimestamp()}`
@@ -6963,7 +6979,7 @@
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(10);
       doc.setTextColor(36, 10, 94);
-      doc.text('1. 10-STEP HACCP PROCESS FLOW & CRITICAL CONTROL POINTS (REG 852/2004 ART. 5)', 36, 88);
+      doc.text('1. 10-STEP HACCP PROCESS FLOW & CRITICAL CONTROL POINTS (REG 852/2004 ART. 5)', 36, bannerBottom + 18);
 
       const haccpSteps = [
         ['1. Purchase & Intake (CCP 1)', 'Biological / Allergenic / Physical', 'Chilled <= 5°C target (<= 8°C legal max); intact packaging; in-date; allergen label checked; retain invoices (Reg 178/2002). Reject if >8°C or damaged.'],
@@ -6979,7 +6995,8 @@
       ];
 
       doc.autoTable({
-        startY: 96,
+        startY: bannerBottom + 25,
+        rowPageBreak: 'avoid',
         margin: { left: 36, right: 36, bottom: 38 },
         head: [['Process Step', 'Key Hazards Controlled', 'Critical Limits, Monitoring & Corrective Actions']],
         body: haccpSteps.map(r => r.map(sanitizeForPdf)),
@@ -7234,10 +7251,14 @@
                   <td><span class="badge ${badgeClass}">${escapeHtml(l.status)}</span></td>
                   <td>${escapeHtml(l.lastOpenedUK || 'Never opened')} (${l.openCount || 0}x)</td>
                   <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button type="button" class="btn btn-sm btn-info" onclick="openEhoReadOnlyInspection('${escapeHtml(l.token)}')">👁️ Preview</button>
-                    <button type="button" class="btn btn-sm btn-secondary" onclick="copyEhoUrl('${escapeHtml(shareUrl)}')">📋 Copy</button>
-                    <button type="button" class="btn btn-sm btn-primary" onclick="shareEhoUrl('${escapeHtml(shareUrl)}', '${escapeHtml(l.token)}')">📲 Share</button>
-                    ${l.status === 'Active' ? `<button type="button" class="btn btn-sm btn-danger" onclick="revokeEhoInspectionLink('${escapeHtml(l.token)}')">Revoke</button>` : ''}
+                    ${l.status === 'Active' ? `
+                      <button type="button" class="btn btn-sm btn-info" onclick="openEhoReadOnlyInspection('${escapeHtml(l.token)}')">👁️ Preview</button>
+                      <button type="button" class="btn btn-sm btn-secondary" onclick="copyEhoUrl('${escapeHtml(shareUrl)}')">📋 Copy</button>
+                      <button type="button" class="btn btn-sm btn-primary" onclick="shareEhoUrl('${escapeHtml(shareUrl)}', '${escapeHtml(l.token)}')">📲 Share</button>
+                      <button type="button" class="btn btn-sm btn-danger" onclick="revokeEhoInspectionLink('${escapeHtml(l.token)}')">Revoke</button>
+                    ` : `
+                      <button type="button" class="btn btn-sm btn-secondary" onclick="deleteInactiveEhoLink('${escapeHtml(l.token)}')">🗑️ Remove</button>
+                    `}
                   </td>
                 </tr>
               `;
@@ -7488,6 +7509,35 @@
     }
 
     let wasOwnerBeforeEhoPreview = false;
+
+    function previewEhoModeAsOwner() {
+      if (!isOwnerSessionActive) {
+        return showToast('Please sign in as Owner first.', true);
+      }
+      wasOwnerBeforeEhoPreview = true;
+      activeEhoSession = {
+        token: 'OWNER-PREVIEW',
+        label: 'Owner Read-Only Simulation',
+        expiresUK: 'Session Preview'
+      };
+      isOwnerSessionActive = false;
+      updateAuthUI();
+      document.getElementById('eho-banner').style.display = 'flex';
+      document.getElementById('eho-banner-meta').textContent =
+        'Owner Simulation of Cardiff Council EHO Read-Only Inspection View • Private Contact Details Redacted • Editing/Deleting Disabled';
+      switchMainTab('records');
+      showToast('Entered EHO Read-Only Preview. Click "Exit EHO Preview" at the top to return.');
+    }
+
+    function deleteInactiveEhoLink(token) {
+      if (!isOwnerSessionActive) {
+        showToast('🔒 Read-Only Mode: Action locked.', true);
+        return false;
+      }
+      appState.ehoLinks = appState.ehoLinks.filter(l => l.token !== token);
+      saveState();
+      showToast(`Removed inactive link ${token}.`);
+    }
 
     async function openEhoReadOnlyInspection(rawToken) {
       const token = String(rawToken || '').trim().toUpperCase();
