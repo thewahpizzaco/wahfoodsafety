@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Wah Safety">
-  <link rel="manifest" href="./manifest.json?v=9">
-  <link rel="icon" type="image/png" href="./icon-192.png?v=9">
-  <link rel="apple-touch-icon" href="./icon-192.png?v=9">
+  <link rel="manifest" href="./manifest.json?v=10">
+  <link rel="icon" type="image/png" href="./icon-192.png?v=10">
+  <link rel="apple-touch-icon" href="./icon-192.png?v=10">
   <meta name="mobile-web-app-capable" content="yes">
   <title>The Wah Pizza Co. | Private Food Safety & HACCP Manager</title>
 
@@ -1000,12 +1000,19 @@
     }
 
     @media print {
-      .argon-header, .nav-tabs, .mobile-bottom-nav, .log-launcher-grid, .owner-only, #eho-banner, .no-print, .section-banner {
+      .argon-header, .nav-tabs, .mobile-bottom-nav, .log-launcher-grid, .owner-only, #eho-banner, .no-print, .section-banner, #toast-box, #auth-gate-overlay {
         display: none !important;
       }
       .main-container { margin: 0; max-width: 100%; padding: 0; }
-      .card { box-shadow: none; border: 1px solid #ccc; }
-      body { background: #fff; color: #000; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; margin-bottom: 1rem; }
+      .haccp-step-box, .record-item { break-inside: avoid; }
+      table.allergen-matrix-table th.alg-sticky-col,
+      table.allergen-matrix-table td.alg-sticky-col {
+        position: static !important;
+        box-shadow: none !important;
+      }
+      .allergen-matrix-wrap, .table-responsive { overflow: visible !important; }
+      body { background: #fff !important; color: #000 !important; padding: 0 !important; font-size: 10pt; }
     }
   </style>
 </head>
@@ -1357,10 +1364,14 @@
               <h4>🔥 3. Service Temperatures, LPG Leak Test & Acrylamide Control</h4>
               <button type="button" class="btn btn-sm btn-secondary" onclick="toggleAllCheckboxesInContainer('daily-trading-fields', true)">☑️ Tick Section</button>
             </div>
-            <div class="form-grid" style="max-width:340px; margin-bottom:0.75rem;">
+            <div class="form-grid" style="max-width:680px; margin-bottom:0.75rem;">
               <div class="form-group" style="margin-bottom:0;">
                 <label class="form-label" for="daily-fridge-temp">Opening Domestic Fridge Temp (°C — Target ≤ 4°C)</label>
                 <input type="number" step="0.1" id="daily-fridge-temp" class="form-control" placeholder="e.g. 3.6">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="daily-reheat-temp">Pre-Cooked Topping Reheat Probe (°C — Target ≥ 75°C, Optional)</label>
+                <input type="number" step="0.1" id="daily-reheat-temp" class="form-control" placeholder="e.g. 78.5 (Leave blank if N/A)">
               </div>
             </div>
             <div class="check-grid">
@@ -1405,14 +1416,14 @@
 
               <label class="check-card">
                 <input type="checkbox" id="chk-allergen-sign" onchange="syncCheckCardStyle(this)"
-                  data-pass="Pass — Online & pickup allergen matrix active; Marinara box labels ready"
+                  data-pass="Pass — 14-allergen notice active, clean cutter/tools & box labels ready, make-line tubs ≤4h"
                   data-fail="Action Taken — See Notes">
                 <div class="check-card-content">
                   <div class="check-card-title">
-                    <span>Allergen Signposting & Box Labels Ready</span>
+                    <span>Allergens, Clean Cutter & ≤4h Make-Line Tubs</span>
                     <span class="check-status-pill">UNCHECKED / ACTION</span>
                   </div>
-                  <div class="check-card-sub">14-allergen notice visible; dairy-free Marinara box labels ready for collection orders.</div>
+                  <div class="check-card-sub">14-allergen notice visible; clean cutter/peel & box labels ready for dairy-free orders; small chilled topping tubs held ≤ 4 hrs.</div>
                 </div>
               </label>
             </div>
@@ -1865,7 +1876,10 @@
           <h2>📚 Food Safety Diary & Records Archive</h2>
           <p>Inspect signed daily logs, delivery receipts, temperature monitoring, and archived 4-week reviews.</p>
         </div>
-        <button class="btn btn-sm btn-primary owner-only" onclick="switchMainTab('system')">📄 Export PDF / CSV</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+          <button type="button" class="btn btn-sm btn-info" onclick="exportDiaryTabPDF()">📄 Download Diary PDF</button>
+          <button type="button" class="btn btn-sm btn-primary owner-only" onclick="switchMainTab('system')">⚙️ Export Options &amp; CSV</button>
+        </div>
       </div>
 
       <div class="card">
@@ -1903,60 +1917,150 @@
     <section id="tab-documents" class="tab-pane" aria-label="Written Safe Methods, Compliance Documents and Premises Gallery">
       <div class="section-banner">
         <div>
-          <h2>🗂️ HACCP Safe Methods, Document Vault & Photo Gallery</h2>
-          <p>Written pizza process flow, SFBB safe methods, compliance certificates, and premises photos for Cardiff Council SRS inspection.</p>
+          <h2>🗂️ HACCP Safe Methods, Statutory Compliance & Document Vault</h2>
+          <p>Article 5 HACCP process flow, SFBB Safe Methods, UK &amp; Welsh food law register, certificates, and setup evidence for Cardiff Council SRS.</p>
         </div>
-        <button class="btn btn-sm btn-default no-print" onclick="window.print()">🖨️ Print Safe Methods</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+          <button type="button" class="btn btn-sm btn-primary" onclick="exportHaccpManualPDF()">📄 Download HACCP &amp; Safe Methods PDF</button>
+          <button type="button" class="btn btn-sm btn-default" onclick="window.print()">🖨️ Print Page</button>
+        </div>
       </div>
 
       <!-- WRITTEN HACCP PROCESS FLOW & SFBB SAFE METHODS SUMMARY -->
       <div class="card">
         <div class="card-header">
-          <h3>🛡️ Written HACCP Process Flow & SFBB Safe Methods (The Wah Pizza Co.)</h3>
-          <span class="badge badge-success">Cardiff Council EHO Reference</span>
+          <h3>🛡️ 10-Step HACCP Process Flow &amp; Critical Control Points (Retained Reg (EC) 852/2004 Art. 5)</h3>
+          <span class="badge badge-success">Cardiff Council SRS / FSA Wales Compliant</span>
         </div>
         <div class="card-body">
           <div class="haccp-flow-grid">
             <div class="haccp-step-box">
-              <h4>1. Purchase & Delivery</h4>
-              <div><strong>Suppliers:</strong> A Di Maria, Tesco, Lidl.<br><strong>Control:</strong> Chilled goods (Mozzarella) checked on arrival (target ≤ 4–5°C), packaging intact, allergen labels verified, receipts kept for traceability.</div>
+              <h4>1. Approved Suppliers &amp; Intake (CCP 1)</h4>
+              <div><strong>Suppliers:</strong> A Di Maria, Salvo 1968, Tesco, Lidl.<br><strong>Critical Limit:</strong> Chilled ≤ 5°C target (≤ 8°C legal max; reject if &gt;8°C or damaged). Check Use-By dates, allergen labels &amp; retain invoices (<em>Reg 178/2002 Art. 18</em>).</div>
             </div>
             <div class="haccp-step-box">
-              <h4>2. Chilled & Ambient Storage</h4>
-              <div><strong>CCP:</strong> Domestic fridge maintained at <strong>≤ 4°C</strong> (probed daily).<br><strong>Control:</strong> Commercial stock segregated from household items. Open ingredients decanted into food-grade tubs with <strong>3-day Use-By labels (Day + 2)</strong>.</div>
+              <h4>2. Segregated Chilled &amp; Dry Storage (CCP 2)</h4>
+              <div><strong>Critical Limit:</strong> Fridge maintained at <strong>≤ 4°C</strong> (probed open &amp; close). Commercial stock segregated from household food; unwashed raw veg stored <em>below</em> ready-to-eat cheese. Open tubs lidded with <strong>Day + 2 (3-day max)</strong> labels.</div>
             </div>
             <div class="haccp-step-box">
-              <h4>3. 24h Room-Temp Dough</h4>
-              <div><strong>Control:</strong> Flour, water, salt & yeast only (no dairy/egg/meat; low $a_w$ & competitive yeast fermentation). Ambient room temp logged daily (~20°C) in covered food-grade proofing boxes, then baked >400°C.</div>
+              <h4>3. 24h Ambient Dough Fermentation</h4>
+              <div><strong>Control:</strong> Flour, Welsh Water mains supply, salt (~2.8%) &amp; yeast only (zero dairy/egg/meat). Low water activity (a<sub>w</sub>), yeast fermentation pH drop (~4.8), covered food-grade boxes (~18–22°C logged), followed by &gt;400°C bake.</div>
             </div>
             <div class="haccp-step-box">
-              <h4>4. Pre-Cooking & ≤90m Cooling</h4>
-              <div><strong>CCP:</strong> Cooked toppings (mushrooms for White Base pizza) shallow-tray cooled to ambient within <strong>≤ 90 minutes</strong> and transferred immediately to ≤ 4°C fridge.</div>
+              <h4>4. Veg Prep, Pre-Cook &amp; ≤90m Cool (CCP 3)</h4>
+              <div><strong>Control:</strong> Soil-bearing veg washed in prep sink (never handwash sink). Pre-cooked mushrooms shallow-tray cooled within <strong>≤ 90 mins</strong> to ≤ 4°C fridge. <strong>Botulism Rule:</strong> Zero ambient raw garlic/herb-in-oil infusions.</div>
             </div>
             <div class="haccp-step-box">
-              <h4>5. Baking & Reheating</h4>
-              <div><strong>CCP:</strong> Gozney Arc LPG ovens run at <strong>> 400°C</strong> (IR verified). Pre-cooked toppings reheated to <strong>≥ 75°C</strong> (visual check: cheese melted & toppings bubbling hot throughout during 60–90s bake; core probe validation during batch prep).<br><strong>Acrylamide Control:</strong> Active turning with turning peel; heavily charred bases discarded.</div>
+              <h4>5. Make-Line Service Holding (≤4hr Rule)</h4>
+              <div><strong>Control:</strong> Toppings decanted into small chilled service tubs; held out of refrigeration for a single period of <strong>≤ 4 hours max</strong> (<em>Schedule 4 Hygiene Regs</em>), never topped up onto older batches, discarded if &gt;4h.</div>
             </div>
             <div class="haccp-step-box">
-              <h4>6. Boxed Pickup Service</h4>
-              <div><strong>Control:</strong> Direct collection on time in new food-grade pizza boxes (no hot-holding). Dairy-free Marinara orders clearly box-labelled. LPG leak-checked with soapy water before every session.</div>
+              <h4>6. Allergen &amp; Dairy-Free Prep Control</h4>
+              <div><strong>Control:</strong> Strictly vegetarian premises (zero raw meat/fish). Dairy-free <strong>Marinara</strong> / allergy orders use washed hands, clean bench, dedicated tomato ladle, clean peel &amp; <strong>sanitised pizza cutter wheel</strong> + labelled box lid.</div>
             </div>
             <div class="haccp-step-box">
-              <h4>7. Food Contact Materials & Packaging</h4>
-              <div><strong>Control:</strong> Certified food-grade pizza boxes & greaseproof liner sheets stored dry off the floor in sealed clean containers. 1-step-forward order records retained for customer recall traceability.</div>
+              <h4>7. Gozney Bake, ≥75°C Reheat &amp; Acrylamide (CCP 4)</h4>
+              <div><strong>Critical Limit:</strong> Stone <strong>&gt; 400°C</strong> (IR check); pre-cooked toppings reheated to <strong>≥ 75°C</strong> (piping hot/bubbling + probe check). Excess flour shaken off, stone brushed &amp; active peel turning per <em>Reg (EU) 2017/2158 (Acrylamide)</em>; burnt bases discarded.</div>
             </div>
             <div class="haccp-step-box">
-              <h4>8. Waste, FOG & Water Potability</h4>
-              <div><strong>Control:</strong> Welsh Water mains potable supply. Commercial food scraps and cheese residues scraped into separate Wales Workplace Commercial Recycling food caddy (zero fats, oils, or food solids down domestic drains).</div>
+              <h4>8. Outdoor LPG, CO &amp; Fire Safety</h4>
+              <div><strong>Control:</strong> Gozney Arc operated <strong>strictly outdoors in open air</strong> (zero indoor/enclosed gazebo use — lethal CO hazard), ≥1m clearance, upright cylinder, BS EN 16436-1 / BS 3212 hose (&lt;5 yrs), pre-bake soapy water leak check, BS EN 1869 fire blanket &amp; extinguisher.</div>
+            </div>
+            <div class="haccp-step-box">
+              <h4>9. Food-Grade Boxing &amp; Collection</h4>
+              <div><strong>Control:</strong> Cooked to order into virgin food-grade boxes (<em>Reg 1935/2004</em>) stored dry off-floor; direct pickup (no hot-holding &lt;63°C). Mandatory <strong>Wales FHRS rating display</strong> at pickup &amp; online portal once inspected.</div>
+            </div>
+            <div class="haccp-step-box">
+              <h4>10. Two-Stage Clean, Hygiene &amp; Waste</h4>
+              <div><strong>Control:</strong> Two-stage clean (wash + <strong>Jantex BS EN 1276/13697</strong> 30s contact time with disposable blue roll). Dedicated 2nd handwash sink, ≥60°C apron wash, blue plasters, 48h D&amp;V exclusion, &amp; <em>Wales 2024</em> separated commercial recycling.</div>
             </div>
           </div>
-          <div style="font-size:0.82rem; color:var(--argon-text); background:#f6f9fc; padding:0.75rem 1rem; border-radius:var(--argon-radius); border:1px solid var(--argon-border); line-height:1.5;">
-            <strong>SFBB Safe Methods & HACCP Pillar Summary:</strong><br>
-            • <strong>Cross-Contamination:</strong> Strictly vegetarian pizza menu (zero raw meat/poultry/fish on premises); dedicated 2nd handwash sink with Jantex antibacterial soap; clear coeliac disclaimer regarding airborne wheat flour.<br>
-            • <strong>Cleaning:</strong> Two-stage cleaning using disposable blue roll and Jantex Multi-Surface Sanitiser (BS EN 1276, adhering strictly to manufacturer dilution and contact time).<br>
-            • <strong>Chilling & Time Limits:</strong> ≤ 4°C fridge target, ≤ 90 min rapid cooling for cooked toppings; ambient service toppings monitored under the 4-hour rule.<br>
-            • <strong>Cooking & Baking:</strong> > 400°C Gozney Arc bake, ≥ 75°C core reheat for cooked toppings, semolina peel dusting & active peel turning for acrylamide char prevention.<br>
-            • <strong>Management & Waste:</strong> 48-hour sickness exclusion rule, monthly digital probe calibration, 5-year LPG hose checks, signed immutable records, and Wales 2024 commercial recycling separation.
+
+          <div style="font-size:0.82rem; color:var(--argon-text); background:#f6f9fc; padding:0.9rem 1.1rem; border-radius:var(--argon-radius); border:1px solid var(--argon-border); line-height:1.55;">
+            <strong> Complete SFBB Safe Methods Coverage (All 4 Pillars + Management):</strong><br>
+            • <strong>1. Cross-Contamination:</strong> 100% vegetarian kitchen (eliminates raw meat/poultry/fish E. coli &amp; Campylobacter hazards); unwashed soil-bearing veg kept below ready-to-eat foods &amp; washed in equipment sink; single-use blue roll (zero reusable cloths/sponges); sanitised cutter/peel segregation for dairy-free orders; food-grade containers.<br>
+            • <strong>2. Cleaning &amp; COSHH:</strong> Two-stage cleaning before/after prep &amp; service (Stage 1 detergent clean to remove grease/flour; Stage 2 Jantex BS EN 1276/13697 sanitiser for verified 30s contact time, air-dried). Chemicals stored in low-level cupboard strictly away from food.<br>
+            • <strong>3. Chilling:</strong> House critical limit ≤ 4°C (SFBB target ≤ 5°C; statutory max 8°C); shallow-pan rapid cooling ≤ 90 mins; 3-day open stock labels (Day of opening + 2 days); ≤ 4-hour ambient service tub limit; zero ambient raw garlic/herb oil infusions.<br>
+            • <strong>4. Cooking &amp; Acrylamide:</strong> > 400°C stone bake; ≥ 75°C core reheat for pre-cooked toppings; active peel rotation &amp; stone brushing to prevent black charring (Acrylamide Reg 2017/2158).<br>
+            • <strong>5. SFBB Management &amp; Working Safety:</strong> Operator + household 48-hour exclusion for vomiting/diarrhoea; clean ≥60°C laundered apron, hair restraint &amp; blue waterproof plasters; pest-proofed doors/windows &amp; zero pets; monthly ice/boiling probe verification (±1.0°C); 7-day weekly &amp; 28-day 4-week manager audits; Article 19 recall/withdrawal protocol.
+          </div>
+        </div>
+      </div>
+
+      <!-- STATUTORY UK & WELSH REGULATORY COMPLIANCE MATRIX -->
+      <div class="card">
+        <div class="card-header">
+          <h3>⚖️ UK &amp; Wales Statutory Compliance Register (Legal Coverage Check)</h3>
+          <span class="badge badge-primary">12 Applicable Laws &amp; Codes Covered</span>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div class="table-responsive">
+            <table class="argon-table">
+              <thead>
+                <tr>
+                  <th>Legislation / Code of Practice</th>
+                  <th>Statutory Duty for Home-Based Takeaway in Wales</th>
+                  <th>How The Wah Pizza Co. Complies</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Food Safety Act 1990 &amp; Food Hygiene (Wales) Regs 2006</strong></td>
+                  <td>Food must be safe, of nature/substance/quality demanded; Schedule 4 chilled temperature control (≤ 8°C, ≤ 4h service tolerance).</td>
+                  <td>Daily opening/closing fridge probe logs (≤ 4°C target), ≤ 90m rapid cooling, ≥ 75°C reheat, and signed due-diligence diary.</td>
+                </tr>
+                <tr>
+                  <td><strong>Retained Reg (EC) No 852/2004 (Art. 5 &amp; Annex II)</strong></td>
+                  <td>Local Authority registration ≥28 days pre-launch; documented HACCP-based food safety management &amp; domestic kitchen hygiene controls.</td>
+                  <td>Registered with Cardiff Council (SRS); 10-step HACCP plan, domestic separation, dedicated 2nd handwash sink, and 7-day / 4-week reviews.</td>
+                </tr>
+                <tr>
+                  <td><strong>Food Hygiene Rating (Wales) Act 2013</strong></td>
+                  <td><strong>Mandatory in Wales:</strong> Display official FHRS sticker in a conspicuous customer pickup location &amp; state rating on online ordering materials once rated.</td>
+                  <td><em>Awaiting Inspection</em> status until initial SRS visit; official FHRS sticker displayed at collection door &amp; online menu immediately upon rating issue.</td>
+                </tr>
+                <tr>
+                  <td><strong>Food Information (Wales) Regs 2014 &amp; Natasha's Law</strong></td>
+                  <td>Accurate declaration of all 14 statutory allergens before ordering (distance/online) and at point of collection for non-prepacked cooked-to-order food.</td>
+                  <td>Live 14-allergen matrix on ordering page &amp; pickup notice; supplier label register; shared-kitchen flour/milk disclosure; labelled lids on allergy/Marinara orders.</td>
+                </tr>
+                <tr>
+                  <td><strong>Retained Reg (EC) No 178/2002 (Art. 18 &amp; 19)</strong></td>
+                  <td>1-step-back supplier traceability; immediate withdrawal/recall &amp; notification to Cardiff SRS / FSA if unsafe food is placed on the market.</td>
+                  <td>Delivery batch/invoice photo logs; Problem/Recall incident log; immediate cease-use &amp; notification to Cardiff SRS (<code>0300 123 6696</code> / <code>foodhygiene@cardiff.gov.uk</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong>Retained Reg (EU) 2017/2158 (Acrylamide)</strong></td>
+                  <td>Food businesses baking bread/pizza dough must apply mitigation measures to keep acrylamide as low as reasonably achievable (ALARA).</td>
+                  <td>Controlled 24h fermentation, shaking excess flour off bases, brushing oven stone, active peel rotation, golden-brown crust target, discarding burnt bases.</td>
+                </tr>
+                <tr>
+                  <td><strong>Retained Reg (EC) No 1935/2004 (Food Contact Materials)</strong></td>
+                  <td>All tubs, dough trays, peels, liners, and pizza boxes must be certified food-grade and stored hygienically.</td>
+                  <td>Food-grade polypropylene proofing boxes/tubs and virgin food-grade pizza boxes stored sealed, dry, and off the floor.</td>
+                </tr>
+                <tr>
+                  <td><strong>Workplace Recycling Regulations (Wales) 2024</strong></td>
+                  <td><strong>Mandatory in Wales (from April 2024):</strong> All commercial waste segregated into food waste, paper/card, glass, and metal/plastics; Waste Duty of Care.</td>
+                  <td>Dedicated commercial food waste caddy, separated clean card/tins/glass, zero fats/oils/grease (FOG) poured into drains, daily closing check.</td>
+                </tr>
+                <tr>
+                  <td><strong>COSHH Regulations 2002 &amp; Biocide Standards</strong></td>
+                  <td>Safe storage and correct dilution/contact time of hazardous cleaning substances; food-contact sanitisers must meet BS EN 1276 / EN 13697.</td>
+                  <td>Chemical Register &amp; COSHH assessment for Jantex BS EN 1276/13697 sanitiser (30s contact time); stored in low closed cupboard away from food.</td>
+                </tr>
+                <tr>
+                  <td><strong>Gas Safety (GSIUR 1998) &amp; UKLPG CoP 24</strong></td>
+                  <td>Safe commercial use/storage of LPG cylinders, regulators, hoses, leak testing, and Carbon Monoxide (CO) prevention.</td>
+                  <td>Gozney Arc operated strictly outdoors in open air; upright secured propane cylinder; BS EN 16436-1 / BS 3212 hose (&lt;5 yrs); pre-bake soapy water leak check; Gas Safe CP44 cert.</td>
+                </tr>
+                <tr>
+                  <td><strong>Health &amp; Safety at Work Act 1974, Fire Safety &amp; RIDDOR 2013</strong></td>
+                  <td>Safe working environment, burn/manual-handling controls, fire fighting equipment, and reporting of specified gas/workplace incidents under RIDDOR.</td>
+                  <td>1m non-combustible Gozney perimeter, heat-resistant handling, safe flour sack lifting, BS EN 1869 fire blanket + BS EN 3 extinguisher at exit, RIDDOR incident awareness.</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -2098,9 +2202,10 @@
           <h2>🌾 14 UK Allergens — Menu Matrix & Signposting</h2>
           <p>Takeaway allergen declarations, shared-kitchen cross-contact notices, and verified supplier ingredients.</p>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-sm btn-primary owner-only" onclick="openAddMenuItemModal()">+ Add Menu / Recipe Item</button>
-          <button class="btn btn-sm btn-default no-print" onclick="window.print()">🖨️ Print Matrix</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+          <button type="button" class="btn btn-sm btn-primary owner-only" onclick="openAddMenuItemModal()">+ Add Menu / Recipe Item</button>
+          <button type="button" class="btn btn-sm btn-info" onclick="exportAllergensPDF()">📄 Download Allergen Matrix PDF</button>
+          <button type="button" class="btn btn-sm btn-default" onclick="window.print()">🖨️ Print Matrix</button>
         </div>
       </div>
 
@@ -2120,8 +2225,8 @@
               <p style="margin:4px 0 0 0;">Customers are informed that all dough contains <strong>Wheat Gluten</strong> and is stretched/baked in a kitchen and Gozney Arc oven that handles <strong>Milk (Mozzarella)</strong>.</p>
             </div>
             <div>
-              <strong>3. Box Labelling on Collection:</strong>
-              <p style="margin:4px 0 0 0;">Pizzas are cooked fresh to order (Non-Prepacked, not PPDS). Any dairy-free <strong>Marinara</strong> or allergy-flagged order is prepared with clean tools and clearly marked on the box lid before handover.</p>
+              <strong>3. Clean-Tool Prep &amp; Box Labelling on Collection:</strong>
+              <p style="margin:4px 0 0 0;">Pizzas are cooked fresh to order (Non-Prepacked, not PPDS). Any dairy-free <strong>Marinara</strong> or allergy-flagged order is prepared with washed hands, clean bench, dedicated tomato ladle, clean peel, and a <strong>sanitised pizza cutter wheel</strong>, then clearly marked on the box lid before handover.</p>
             </div>
           </div>
         </div>
@@ -2347,8 +2452,10 @@
             </div>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" onclick="exportRecordsPDF()">📄 Download PDF Report</button>
-            <button type="button" class="btn btn-info" onclick="exportRecordsCSV()">📊 Download CSV / Excel</button>
+            <button type="button" class="btn btn-primary" onclick="exportRecordsPDF()">📄 Download Signed Diary PDF</button>
+            <button type="button" class="btn btn-info" onclick="exportRecordsCSV()">📊 Download Diary CSV / Excel</button>
+            <button type="button" class="btn btn-default" onclick="exportHaccpManualPDF()">🛡️ Download HACCP &amp; Safe Methods PDF</button>
+            <button type="button" class="btn btn-secondary" onclick="exportAllergensPDF()">🌾 Download 14-Allergens PDF</button>
           </div>
         </div>
       </div>
@@ -2582,26 +2689,7 @@
       }
     }
 
-    (function injectPWAManifest() {
-      const pwaManifest = {
-        name: "The Wah Pizza Co. Food Safety & HACCP",
-        short_name: "Wah Safety",
-        start_url: "./index.html",
-        display: "standalone",
-        background_color: "#f4f6fc",
-        theme_color: "#5e18eb",
-        icons: [{
-          src: "data:image/svg+xml;base64," + utf8ToBase64('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#5e18eb"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="100">🍕</text></svg>'),
-          sizes: "192x192",
-          type: "image/svg+xml"
-        }]
-      };
-      const blob = new Blob([JSON.stringify(pwaManifest)], { type: 'application/json' });
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = URL.createObjectURL(blob);
-      document.head.appendChild(link);
-    })();
+// Static ./manifest.json?v=10 in <head> is the single authoritative PWA manifest
 
     /********************************************************************
      * 1. UK TIMEZONE & DATE HELPERS (Europe/London) + CHECKBOX HELPERS
@@ -5054,11 +5142,11 @@
 
       openModal(
         `Confirm & Lock ${recordType}`,
-        `<p>You are signing this <strong>${recordType}</strong> record as <strong>${signer}</strong> at <strong>${ukNow} (Europe/London)</strong>.</p>
-         <div style="background:#f6f9fc; padding:10px; border-radius:6px; font-size:0.82rem;">
-           ${Object.entries(details).map(([k, v]) => `<div><strong>${k}:</strong> ${v}</div>`).join('')}
+        `<p>You are signing this <strong>${escapeHtml(recordType)}</strong> record as <strong>${escapeHtml(signer)}</strong> at <strong>${escapeHtml(ukNow)} (Europe/London)</strong>.</p>
+         <div style="background:#f6f9fc; padding:10px; border-radius:6px; font-size:0.82rem; line-height:1.45;">
+           ${Object.entries(details).map(([k, v]) => `<div><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</div>`).join('')}
          </div>
-         <p style="font-size:0.8rem; color:var(--argon-muted); margin-bottom:0;">Signed records are permanently locked. Any later correction will be recorded as a visible timestamped amendment.</p>`,
+         <p style="font-size:0.8rem; color:var(--argon-muted); margin-top:10px; margin-bottom:0;">Signed records are permanently locked. Any later correction will be recorded as a visible timestamped amendment.</p>`,
         `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
          <button class="btn btn-primary" id="modal-confirm-sign-btn">✍️ Sign & Lock Permanently</button>`
       );
@@ -5209,14 +5297,15 @@
         const reheatVal = parseFloat(reheat);
         const closeVal = parseFloat(closeFridge);
 
-        const openFridgeAlert = !isNaN(openVal) && openVal > 8.0;
+        const openFridgeAlert = !isNaN(openVal) && openVal > 5.0;
         const reheatAlert = !isNaN(reheatVal) && reheatVal < 75.0;
-        const closeFridgeAlert = !isNaN(closeVal) && closeVal > 8.0;
+        const closeFridgeAlert = !isNaN(closeVal) && closeVal > 5.0;
 
         let vitalsHtml = `<div class="audit-vitals-row">`;
         if (openFridge !== 'N/A' && openFridge !== 'Not recorded') {
-          vitalsHtml += `<span class="audit-temp-pill ${openFridgeAlert ? 'alert' : ''}" title="Legal Limit: ≤ 8°C (Recommended: ≤ 5°C)">
-            🧊 <strong>Opening Fridge:</strong> ${escapeHtml(openFridge)} ${openFridgeAlert ? '⚠️ >8°C' : '✓'}
+          const openStatus = !isNaN(openVal) ? (openVal > 8.0 ? '⚠️ >8°C Legal Breach' : (openVal > 5.0 ? '⚠️ >5°C Monitor' : '✓')) : '✓';
+          vitalsHtml += `<span class="audit-temp-pill ${openFridgeAlert ? 'alert' : ''}" title="House Limit: ≤ 4°C • SFBB Target: ≤ 5°C • Legal Max: ≤ 8°C">
+            🧊 <strong>Opening Fridge:</strong> ${escapeHtml(openFridge)} ${openStatus}
           </span>`;
         }
         if (reheat !== 'N/A' && reheat !== 'Not recorded') {
@@ -5225,8 +5314,9 @@
           </span>`;
         }
         if (closeFridge !== 'N/A' && closeFridge !== 'Not recorded') {
-          vitalsHtml += `<span class="audit-temp-pill ${closeFridgeAlert ? 'alert' : ''}" title="Legal Limit: ≤ 8°C">
-            🧊 <strong>Closing Fridge:</strong> ${escapeHtml(closeFridge)} ${closeFridgeAlert ? '⚠️ >8°C' : '✓'}
+          const closeStatus = !isNaN(closeVal) ? (closeVal > 8.0 ? '⚠️ >8°C Legal Breach' : (closeVal > 5.0 ? '⚠️ >5°C Monitor' : '✓')) : '✓';
+          vitalsHtml += `<span class="audit-temp-pill ${closeFridgeAlert ? 'alert' : ''}" title="House Limit: ≤ 4°C • SFBB Target: ≤ 5°C • Legal Max: ≤ 8°C">
+            🧊 <strong>Closing Fridge:</strong> ${escapeHtml(closeFridge)} ${closeStatus}
           </span>`;
         }
         if (ambient !== 'N/A' && ambient !== 'Not recorded') {
@@ -5309,14 +5399,18 @@
         const items = d.items || 'Stock';
         const temp = d.arrivalTemp || 'Ambient';
         const isTempAlert = temp.toLowerCase().includes('°c') && parseFloat(temp) > 8.0;
+        const condOk = !(d.condition || '').toLowerCase().includes('fail');
+        const algOk = !(d.allergenCheck || '').toLowerCase().includes('action');
+        const accOk = !(d.rejection || '').toLowerCase().includes('reject');
 
         let html = `
           <div class="audit-vitals-row">
             <span class="audit-temp-pill neutral">🚚 <strong>Supplier:</strong> ${escapeHtml(supplier)}</span>
             <span class="audit-temp-pill ${isTempAlert ? 'alert' : ''}">🌡️ <strong>Arrival Temp:</strong> ${escapeHtml(temp)}</span>
             <span class="audit-temp-pill neutral">📦 <strong>Items:</strong> ${escapeHtml(items)}</span>
-            <span class="audit-control-pill pass">✓ Condition & Seals Intact</span>
-            <span class="audit-control-pill pass">✓ Allergen Info Checked</span>
+            <span class="audit-control-pill ${condOk ? 'pass' : 'fail'}">${condOk ? '✓ Condition Intact' : '⚠️ Packaging/Date Fail'}</span>
+            <span class="audit-control-pill ${algOk ? 'pass' : 'fail'}">${algOk ? '✓ Allergens Verified' : '⚠️ Label Changed'}</span>
+            <span class="audit-control-pill ${accOk ? 'pass' : 'fail'}">${accOk ? '✓ Accepted' : '🚫 REJECTED'}</span>
           </div>
           <div style="font-size:0.8rem; color:var(--argon-muted); margin-bottom:4px;">
             <strong>Traceability / Dates:</strong> ${escapeHtml(d.dates || 'N/A')} | <strong>Invoice/Batch:</strong> ${escapeHtml(d.traceability || 'N/A')}
@@ -5339,12 +5433,13 @@
 
       // 3. COOKING / COOLING BATCH CARD
       if (type === 'Cooking/Cooling') {
+        const isCoolPass = (d.outcome || 'pass').toLowerCase().includes('pass');
         return `
           <div class="audit-vitals-row">
             <span class="audit-temp-pill neutral">🍕 <strong>Item:</strong> ${escapeHtml(d.item || 'Cooked Topping')}</span>
             <span class="audit-temp-pill">⏱️ <strong>Cooling Time:</strong> ${escapeHtml(d.times || '≤90 mins')}</span>
             <span class="audit-temp-pill">🧊 <strong>Target:</strong> ${escapeHtml(d.reading || '≤4°C')}</span>
-            <span class="audit-control-pill pass">✓ ${escapeHtml(d.outcome || 'Cooled ≤90m to ≤4°C')}</span>
+            <span class="audit-control-pill ${isCoolPass ? 'pass' : 'fail'}">${isCoolPass ? '✓' : '⚠️'} ${escapeHtml(d.outcome || 'Cooled ≤90m to ≤4°C')}</span>
           </div>
           <div style="font-size:0.8rem; color:var(--argon-muted);">
             <strong>Method:</strong> ${escapeHtml(d.method || 'Rapid Shallow Pan Chilling')} | <strong>Storage:</strong> ${escapeHtml(d.storage || 'Covered & Dated in Under-Counter Fridge')}
@@ -5467,7 +5562,7 @@
         : weekKeys.map(wk => `
             <details style="margin-bottom:1rem; border:1px solid var(--argon-border); border-radius:var(--argon-radius); background:#f8f9fe; padding:0.75rem 1rem;" open>
               <summary style="font-weight:700; color:var(--argon-heading); cursor:pointer;">
-                📁 ${wk} (${groups[wk].length} Signed Records)
+                📁 ${escapeHtml(wk)} (${groups[wk].length} Signed Records)
               </summary>
               <div style="margin-top:0.75rem;">
                 ${groups[wk].map(renderSingleRecordCard).join('')}
@@ -5497,7 +5592,12 @@
       else if (r.type === 'Cooking/Cooling') { typeBadgeClass = 'badge-info'; typeIcon = '❄️'; }
       else if (r.type === 'Problem/Action') { typeBadgeClass = 'badge-danger'; typeIcon = '⚠️'; }
 
-      const hasException = (r.details?.problems && r.details.problems !== 'None' && r.details.problems !== 'N/A');
+      const rawJson = JSON.stringify(r.details || {}).toLowerCase();
+      const hasException = (r.type === 'Problem/Action') ||
+        (r.details?.problems && r.details.problems !== 'None' && r.details.problems !== 'N/A') ||
+        rawJson.includes('rejected') ||
+        rawJson.includes('fail —') ||
+        rawJson.includes('out of calibration');
 
       return `
         <div class="record-item">
@@ -5506,7 +5606,7 @@
               <span class="badge ${typeBadgeClass}">${typeIcon} ${escapeHtml(typeLabel)}</span>
               <strong style="color:var(--argon-heading); font-size:0.95rem;">${escapeHtml(formatISOToUKDate(r.dateISO))}</strong>
               <span class="badge ${hasException ? 'badge-warning' : 'badge-success'}" style="font-size:0.68rem; padding:3px 7px;">
-                ${hasException ? '⚠️ Exception Logged' : '✓ SFBB Controls Passed'}
+                ${r.type === 'Problem/Action' ? '📋 Incident / Corrective Action' : (hasException ? '⚠️ Exception / Action Logged' : '✓ SFBB Controls Passed')}
               </span>
               <span style="font-size:0.75rem; color:var(--argon-muted);">(${escapeHtml(r.id)})</span>
             </div>
@@ -5564,8 +5664,8 @@
           <td>${getExpiryBadge(d.expiry)}</td>
           <td style="font-size:0.8rem; color:var(--argon-muted);">${escapeHtml(d.fileName || 'Record.txt')}</td>
           <td style="display:flex; gap:4px; flex-wrap:wrap;">
-            <button class="btn btn-sm btn-info" onclick="viewDocumentModal('${escapeHtml(d.id)}')">👁️ View</button>
-            <a class="btn btn-sm btn-secondary" href="${escapeHtml(d.fileDataUrl)}" download="${escapeHtml(d.fileName || 'document.txt')}">⬇️ Download</a>
+            <button type="button" class="btn btn-sm btn-info" onclick="viewDocumentModal('${escapeHtml(d.id)}')">👁️ View</button>
+            <button type="button" class="btn btn-sm btn-secondary" onclick="downloadDocumentById('${escapeHtml(d.id)}')">⬇️ Download</button>
             <button class="btn btn-sm btn-secondary owner-only" onclick="renameOrReplaceDocModal('${escapeHtml(d.id)}')">Edit</button>
             <button class="btn btn-sm btn-warning owner-only" onclick="toggleArchiveDoc('${escapeHtml(d.id)}')">${d.archived ? 'Restore' : 'Archive'}</button>
             <button class="btn btn-sm btn-danger owner-only" onclick="confirmDeleteDocModal('${escapeHtml(d.id)}')">Delete</button>
@@ -5607,7 +5707,7 @@
              <span>📅 Logged: <strong>${escapeHtml(g.timestamp)}</strong></span>
            </div>
          </div>`,
-        `<a class="btn btn-primary" href="${escapeHtml(g.imageUrl)}" download="${escapeHtml((g.caption || g.id).replace(/[^a-z0-9]/gi, '_'))}.jpg">⬇️ Download Photo</a>
+        `<button type="button" class="btn btn-primary" onclick="downloadGalleryPhotoById('${escapeHtml(g.id)}')">⬇️ Download Photo</button>
          ${isOwnerSessionActive ? `<button class="btn btn-danger owner-only" onclick="confirmDeleteGalleryPhotoModal('${escapeHtml(g.id)}')">🗑️ Delete Photo</button>` : ''}
          <button class="btn btn-secondary" onclick="closeModal()">Close</button>`
       );
@@ -5661,9 +5761,52 @@
            <span>Status: <strong>${escapeHtml(d.expiry)}</strong></span>
          </div>
          ${previewContent}`,
-        `<a class="btn btn-primary" href="${escapeHtml(d.fileDataUrl)}" download="${escapeHtml(d.fileName)}">⬇️ Download Copy</a>
+        `<button type="button" class="btn btn-primary" onclick="downloadDocumentById('${escapeHtml(d.id)}')">⬇️ Download Copy</button>
          <button class="btn btn-secondary" onclick="closeModal()">Close</button>`
       );
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      if (!dataUrl || !dataUrl.includes(',')) {
+        return new Blob([dataUrl || ''], { type: 'text/plain;charset=utf-8' });
+      }
+      const parts = dataUrl.split(',');
+      const meta = parts[0];
+      const b64 = parts[1];
+      const mimeMatch = meta.match(/data:([^;]+)/);
+      const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+      const binStr = window.atob(b64);
+      const bytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) {
+        bytes[i] = binStr.charCodeAt(i);
+      }
+      return new Blob([bytes], { type: mime });
+    }
+
+    function downloadDocumentById(docId) {
+      const d = appState.documents.find(x => x.id === docId);
+      if (!d) return;
+      try {
+        const blob = dataUrlToBlob(d.fileDataUrl);
+        downloadBlob(blob, d.fileName || (d.id + '.txt'));
+        showToast(`Downloaded "${d.fileName || d.title}".`);
+      } catch (e) {
+        showToast('Download error: ' + e.message, true);
+      }
+    }
+
+    function downloadGalleryPhotoById(photoId) {
+      const g = appState.gallery.find(x => x.id === photoId);
+      if (!g) return;
+      try {
+        const blob = dataUrlToBlob(g.imageUrl);
+        const ext = (g.imageUrl || '').includes('svg') ? 'svg' : 'jpg';
+        const cleanName = (g.caption || g.id).replace(/[^a-z0-9]/gi, '_').slice(0, 50);
+        downloadBlob(blob, `${cleanName}.${ext}`);
+        showToast('Downloaded inspection photo.');
+      } catch (e) {
+        showToast('Photo download error: ' + e.message, true);
+      }
     }
 
     function renameOrReplaceDocModal(docId) {
@@ -5677,14 +5820,14 @@
         `Rename or Replace Document: ${d.title}`,
         `<div class="form-group">
            <label class="form-label">Document Title</label>
-           <input type="text" id="edit-doc-title" class="form-control" value="${d.title}">
+           <input type="text" id="edit-doc-title" class="form-control" value="${escapeHtml(d.title)}">
          </div>
          <div class="form-group">
            <label class="form-label">Status / Expiry or Review Date</label>
-           <input type="text" id="edit-doc-expiry" class="form-control" value="${d.expiry}">
+           <input type="text" id="edit-doc-expiry" class="form-control" value="${escapeHtml(d.expiry)}">
          </div>
          <div class="form-group">
-           <label class="form-label">Replace File (Optional — leave blank to keep ${d.fileName})</label>
+           <label class="form-label">Replace File (Optional — leave blank to keep ${escapeHtml(d.fileName)})</label>
            <input type="file" id="edit-doc-file" class="form-control" accept=".pdf,image/*,.txt,.doc,.docx">
          </div>`,
         `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
@@ -6040,14 +6183,15 @@
         `Edit 14 Allergens: ${item.pizza}`,
         `<div class="form-group">
            <label class="form-label">Menu Item Name</label>
-           <input type="text" id="edit-pizza-name" class="form-control" value="${item.pizza}">
+           <input type="text" id="edit-pizza-name" class="form-control" value="${escapeHtml(item.pizza)}">
          </div>
          <div class="form-group">
            <label class="form-label">Recipe / Cross-Contact Notes</label>
-           <input type="text" id="edit-pizza-notes" class="form-control" value="${item.notes}">
+           <input type="text" id="edit-pizza-notes" class="form-control" value="${escapeHtml(item.notes)}">
          </div>
          <div style="max-height:240px; overflow-y:auto; padding-right:6px;">${allergenRows}</div>`,
-        `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        `<button class="btn btn-danger" style="margin-right:auto;" onclick="confirmRemoveMenuItem(${idx})">🗑️ Remove Item</button>
+         <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
          <button class="btn btn-primary" id="save-pizza-alg-btn">Save Menu Matrix</button>`
       );
 
@@ -6143,23 +6287,32 @@
         `Edit Ingredient Allergen Evidence`,
         `<div class="form-group">
            <label class="form-label">Ingredient Name</label>
-           <input type="text" id="ing-edit-name" class="form-control" value="${ing.name}" placeholder="e.g. Mozzarella">
+           <input type="text" id="ing-edit-name" class="form-control" value="${escapeHtml(ing.name)}" placeholder="e.g. Mozzarella">
          </div>
          <div class="form-group">
            <label class="form-label">Supplier</label>
-           <input type="text" id="ing-edit-sup" class="form-control" value="${ing.supplier}" placeholder="e.g. A Di Maria">
+           <input type="text" id="ing-edit-sup" class="form-control" value="${escapeHtml(ing.supplier)}" placeholder="e.g. A Di Maria">
          </div>
          <div class="form-group">
            <label class="form-label">Contains (From Verified Label — Never Guess)</label>
-           <input type="text" id="ing-edit-con" class="form-control" value="${ing.contains}" placeholder="e.g. Milk, or None of the 14 allergens">
+           <input type="text" id="ing-edit-con" class="form-control" value="${escapeHtml(ing.contains)}" placeholder="e.g. Milk, or None of the 14 allergens">
          </div>
          <div class="form-group">
            <label class="form-label">May Contain / Cross-Contact Notes</label>
-           <input type="text" id="ing-edit-may" class="form-control" value="${ing.mayContain}" placeholder="e.g. None declared, or May contain Soy">
+           <input type="text" id="ing-edit-may" class="form-control" value="${escapeHtml(ing.mayContain)}" placeholder="e.g. None declared, or May contain Soy">
          </div>`,
-        `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        `<button class="btn btn-danger" id="del-ing-btn" style="margin-right:auto;">🗑️ Remove</button>
+         <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
          <button class="btn btn-primary" id="save-ing-btn">Save Verified Label Info</button>`
       );
+
+      document.getElementById('del-ing-btn').onclick = () => {
+        const removed = ing.name;
+        appState.ingredientRegister.splice(idx, 1);
+        saveState();
+        closeModal();
+        showToast(`Removed "${removed}" from ingredient register.`);
+      };
 
       document.getElementById('save-ing-btn').onclick = () => {
         ing.name = document.getElementById('ing-edit-name').value.trim() || ing.name;
@@ -6263,23 +6416,31 @@
         `Edit Cleaning Schedule Item`,
         `<div class="form-group">
            <label class="form-label">Area / Equipment Item</label>
-           <input type="text" id="cs-item" class="form-control" value="${s.item}">
+           <input type="text" id="cs-item" class="form-control" value="${escapeHtml(s.item)}">
          </div>
          <div class="form-group">
            <label class="form-label">Frequency</label>
-           <input type="text" id="cs-freq" class="form-control" value="${s.frequency}">
+           <input type="text" id="cs-freq" class="form-control" value="${escapeHtml(s.frequency)}">
          </div>
          <div class="form-group">
            <label class="form-label">Two-Stage Cleaning Method & Steps</label>
-           <input type="text" id="cs-method" class="form-control" value="${s.method}">
+           <input type="text" id="cs-method" class="form-control" value="${escapeHtml(s.method)}">
          </div>
          <div class="form-group">
            <label class="form-label">Product Used</label>
-           <input type="text" id="cs-prod" class="form-control" value="${s.product}">
+           <input type="text" id="cs-prod" class="form-control" value="${escapeHtml(s.product)}">
          </div>`,
-        `<button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        `<button class="btn btn-danger" id="del-cs-btn" style="margin-right:auto;">🗑️ Remove</button>
+         <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
          <button class="btn btn-primary" id="save-cs-btn">Save Schedule Item</button>`
       );
+      document.getElementById('del-cs-btn').onclick = () => {
+        const removed = s.item;
+        appState.cleaningSchedule.splice(idx, 1);
+        saveState();
+        closeModal();
+        showToast(`Removed "${removed}" from cleaning schedule.`);
+      };
       document.getElementById('save-cs-btn').onclick = () => {
         s.item = document.getElementById('cs-item').value.trim() || s.item;
         s.frequency = document.getElementById('cs-freq').value.trim() || s.frequency;
@@ -6472,15 +6633,15 @@
           controlsSummary = d.result || 'Accurate within ±1°C';
           corrective = d.correctiveAction || 'None required';
         } else if (t === 'Weekly Review') {
-          shift = '4-Week Audit';
+          shift = d.periodType === 'Four-Week Review' ? '4-Week Manager Audit' : 'Weekly SFBB Review';
           specificInfo = `Period: ${d.weekLabel || 'Period Review'} | Missing Days: ${d.missingDays || 'None'}`;
-          controlsSummary = `Gas Hose Check: ${d.lpgHoseConditionAndExpiry || 'Valid'} | Monthly Probe: ${d.probeEvidence || 'Passed'}`;
+          controlsSummary = `Gas Hose Check: ${d.lpgHoseConditionAndExpiry || 'Valid'} | Probe & Allergens: ${d.probeEvidence || 'Passed'}`;
         } else if (t === 'Problem/Action') {
           shift = 'Incident / Issue';
           specificInfo = `Category: ${d.category || 'General'} | Food Affected: ${d.foodAffected || 'None'}`;
           problems = d.whatHappened || 'Issue logged';
           corrective = d.immediateAction || 'Resolved';
-          notes = `Follow-Up: ${d.followUp || 'Monitored'}`;
+          notes = `Disposal: ${d.disposalOrIsolation || 'N/A'} | Follow-Up: ${d.followUp || 'Monitored'}`;
         }
 
         const amendsText = (r.amendments || []).map(a => `${a.ukTimestamp} (${a.signer}): ${a.text}`).join('; ') || 'None';
@@ -6507,7 +6668,7 @@
         ].map(escapeCSV).join(',');
       });
 
-      return [headers.map(escapeCSV).join(','), ...rows].join('\r\n');
+      return '\uFEFF' + [headers.map(escapeCSV).join(','), ...rows].join('\r\n');
     }
 
     function exportRecordsCSV() {
@@ -6519,116 +6680,214 @@
       showToast(`Exported ${recs.length} formatted records to CSV / Excel spreadsheet.`);
     }
 
-    function createRecordsPDFBytes(recordsList) {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+    // Strict WinAnsi / Helvetica PDF Text Sanitiser (Prevents Emoji & Math Symbol Mojibake in jsPDF)
+    function sanitizeForPdf(input) {
+      if (input === null || input === undefined) return '';
+      return String(input)
+        .replace(/≤/g, '<=')
+        .replace(/≥/g, '>=')
+        .replace(/→/g, '->')
+        .replace(/←/g, '<-')
+        .replace(/[✓✔✅]/g, '[PASS]')
+        .replace(/⚠️|⚠/g, '[ALERT]')
+        .replace(/🚫/g, '[REJECTED]')
+        .replace(/[•·]/g, '-')
+        .replace(/[—–]/g, '-')
+        .replace(/[“”]/g, '"')
+        .replace(/[‘’]/g, "'")
+        .replace(/a_w/g, 'aw')
+        // Strip surrogate pairs & symbols outside Latin-1 / CP1252 printable range
+        .replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, '')
+        .replace(/ {2,}/g, ' ')
+        .trim();
+    }
 
-      // Title & Header Branding
+    function addStandardPdfFooter(doc, subtitleText) {
+      const totalPages = doc.internal.getNumberOfPages();
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.5);
+        doc.line(36, pageH - 28, pageW - 36, pageH - 28);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text(sanitizeForPdf(subtitleText), 36, pageH - 15);
+        doc.setFont('helvetica', 'bold');
+        doc.text(`Page ${i} of ${totalPages}`, pageW - 36, pageH - 15, { align: 'right' });
+      }
+    }
+
+    function drawStandardPdfBanner(doc, reportTitle, reportSubtitle) {
+      const pageW = doc.internal.pageSize.getWidth();
+      // Deep Indigo Brand Header Banner
+      doc.setFillColor(36, 10, 94);
+      doc.roundedRect(36, 24, pageW - 72, 46, 5, 5, 'F');
+
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(14);
-      doc.setTextColor(43, 62, 130);
-      doc.text('THE WAH PIZZA CO. — FOOD SAFETY & HACCP DIARY REPORT', 36, 36);
+      doc.setFontSize(13);
+      doc.setTextColor(255, 255, 255);
+      doc.text(sanitizeForPdf(reportTitle), 48, 44);
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8.5);
-      doc.setTextColor(100, 116, 139);
-      const from = document.getElementById('exp-from')?.value || 'Start';
-      const to = document.getElementById('exp-to')?.value || 'Present';
-      doc.text(`Premises: Cardiff Home Pickup Pop-Up • Local Authority: Cardiff Council (SRS) • Period: ${from} to ${to}`, 36, 50);
-      doc.text(`Generated: ${getUKTimestamp()} (Europe/London) • Certified Operator: David Beeston • Compliance Standard: FSA SFBB / Wales Hygiene Regs`, 36, 62);
+      doc.setTextColor(215, 222, 255);
+      doc.text(sanitizeForPdf(reportSubtitle), 48, 59);
+    }
+
+    function createRecordsPDFBytes(recordsList) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+      const pageW = doc.internal.pageSize.getWidth();
+
+      const fromRaw = document.getElementById('exp-from')?.value || '';
+      const toRaw = document.getElementById('exp-to')?.value || '';
+      const periodStr = `${fromRaw ? formatISOToUKDate(fromRaw) : 'Start'} to ${toRaw ? formatISOToUKDate(toRaw) : 'Present'}`;
+
+      drawStandardPdfBanner(
+        doc,
+        'THE WAH PIZZA CO. - SIGNED FOOD SAFETY & HACCP DIARY REPORT',
+        `Cardiff Home Pickup Pop-Up | Local Authority: Cardiff Council (SRS) | Operator: David Beeston | Period: ${periodStr} | Generated: ${getUKTimestamp()}`
+      );
+
+      // Executive Summary KPI Strip
+      const dailyCount = recordsList.filter(r => r.type === 'Daily Check').length;
+      const delivCount = recordsList.filter(r => r.type === 'Delivery').length;
+      const coolProbeCount = recordsList.filter(r => r.type === 'Cooking/Cooling' || r.type === 'Probe Verification').length;
+      const revCount = recordsList.filter(r => r.type === 'Weekly Review').length;
+      const excCount = recordsList.filter(r => r.type === 'Problem/Action' || (r.details?.problems && r.details.problems !== 'None' && r.details.problems !== 'N/A')).length;
+
+      doc.setFillColor(246, 249, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(36, 76, pageW - 72, 22, 4, 4, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(50, 50, 93);
+      doc.text(
+        sanitizeForPdf(`SUMMARY:  Total Signed Records: ${recordsList.length}   |   Daily Logs: ${dailyCount}   |   Deliveries: ${delivCount}   |   Cooling & Probe Checks: ${coolProbeCount}   |   Reviews: ${revCount}   |   Incidents / Exceptions: ${excCount}`),
+        48,
+        90
+      );
 
       const tableRows = recordsList.map(r => {
         const d = r.details || {};
         const t = r.type;
 
-        // 1. Column: Date & ID
-        const colDate = `${formatISOToUKDate(r.dateISO)}\n${r.id}`;
+        const colDate = sanitizeForPdf(`${formatISOToUKDate(r.dateISO)}\n${r.id}`);
 
-        // 2. Column: Record Type & Shift
-        const shiftLabel = d.dayType ? `[${d.dayType}]` : (r.archivedWeek ? `[${r.archivedWeek}]` : '');
-        const colType = `${t}\n${shiftLabel}`;
+        let typeTitle = t;
+        let shiftLabel = '';
+        if (t === 'Daily Check') shiftLabel = d.dayType ? `Operation: ${d.dayType}` : '';
+        else if (t === 'Weekly Review') {
+          typeTitle = d.periodType === 'Four-Week Review' ? '4-Week Manager Review' : 'Weekly SFBB Review';
+          shiftLabel = d.weekLabel || '';
+        } else if (r.archivedWeek) {
+          shiftLabel = `Archived: ${r.archivedWeek}`;
+        }
+        const colType = sanitizeForPdf(shiftLabel ? `${typeTitle}\n[${shiftLabel}]` : typeTitle);
 
-        // 3. Column: Key Temperatures & Readings
         let colTemps = '';
         if (t === 'Daily Check') {
           const temps = [];
-          if (d.openingFridgeTemp && d.openingFridgeTemp !== 'N/A') temps.push(`Opening Fridge: ${d.openingFridgeTemp}`);
-          if (d.reheatTemp && d.reheatTemp !== 'N/A') temps.push(`Topping Reheat: ${d.reheatTemp}`);
-          if (d.closingFridgeTemp && d.closingFridgeTemp !== 'N/A') temps.push(`Closing Fridge: ${d.closingFridgeTemp}`);
+          if (d.openingFridgeTemp && d.openingFridgeTemp !== 'N/A') temps.push(`Open Fridge: ${d.openingFridgeTemp}`);
+          if (d.reheatTemp && d.reheatTemp !== 'N/A') temps.push(`Core Reheat: ${d.reheatTemp}`);
+          if (d.closingFridgeTemp && d.closingFridgeTemp !== 'N/A') temps.push(`Close Fridge: ${d.closingFridgeTemp}`);
           if (d.ambientTemp && d.ambientTemp !== 'N/A') temps.push(`Ambient Dough: ${d.ambientTemp}`);
-          colTemps = temps.length > 0 ? temps.join('\n') : 'Temperatures N/A';
+          colTemps = temps.length > 0 ? temps.join('\n') : 'Prep / Non-temp check';
         } else if (t === 'Delivery') {
           colTemps = `Supplier: ${d.supplier || 'N/A'}\nArrival Temp: ${d.arrivalTemp || 'Ambient'}\nItems: ${d.items || 'Stock'}`;
         } else if (t === 'Probe Verification') {
-          colTemps = `Method: ${d.method || 'Water'}\nTarget: ${d.expectedRange || '±1.0°C'}\nReading: ${d.actualReading || 'N/A'}`;
+          colTemps = `Method: ${d.method || 'Water Test'}\nExpected: ${d.expectedRange || '+/-1.0°C'}\nActual: ${d.actualReading || 'N/A'}`;
         } else if (t === 'Cooking/Cooling') {
-          colTemps = `Item: ${d.item || 'Topping'}\nTime: ${d.times || '≤90m'}\nTarget: ${d.reading || '≤4°C'}`;
+          colTemps = `Batch: ${d.item || 'Topping'}\nTime: ${d.times || '<=90 mins'}\nReading: ${d.reading || '<=4°C'}`;
         } else if (t === 'Weekly Review') {
-          colTemps = `Period: ${d.weekLabel || '4-Week Audit'}\nGas Hose: ${d.lpgHoseConditionAndExpiry || 'Valid'}\nProbe: ${d.probeEvidence || 'Passed'}`;
+          colTemps = `Period: ${d.weekLabel || 'Review'}\nLPG Hose (<5yr): ${(d.lpgHoseConditionAndExpiry || '').toLowerCase().includes('pass') ? 'Pass (In-date)' : (d.lpgHoseConditionAndExpiry || 'Verified')}\nProbe & Matrix: Verified`;
         } else if (t === 'Problem/Action') {
-          colTemps = `Category: ${d.category || 'General'}\nFood: ${d.foodAffected || 'None'}`;
+          colTemps = `Category: ${d.category || 'General'}\nAffected: ${d.foodAffected || 'None'}`;
         }
 
-        // 4. Column: Controls & Verifications
         let colControls = '';
         if (t === 'Daily Check') {
+          const checkStatus = (val) => (!val || val === 'N/A' || String(val).startsWith('N/A')) ? null : (String(val).toLowerCase().includes('pass') ? 'Pass' : 'ACTION');
           const lines = [];
-          if (d.fitToWork) lines.push(`• Fit to Work & Kitchen Sep: Pass`);
-          if (d.twoStageClean) lines.push(`• Jantex 2-Stage Clean: Pass`);
-          if (d.openStockRotation) lines.push(`• Stock Rotation (3-Day FIFO): Pass`);
-          if (d.lpgCheck && d.lpgCheck !== 'N/A') lines.push(`• Gozney LPG Leak Test: Pass`);
-          if (d.ovenAndAcrylamide && d.ovenAndAcrylamide !== 'N/A') lines.push(`• Acrylamide Char Control: Pass`);
-          if (d.walesCommercialRecycling && d.walesCommercialRecycling !== 'N/A') lines.push(`• Wales Commercial Recycling: Pass`);
-          colControls = lines.join('\n');
+          const cFit = checkStatus(d.fitToWork);
+          const cSep = checkStatus(d.domesticSeparation);
+          const cClean = checkStatus(d.twoStageClean);
+          const cStock = checkStatus(d.openStockRotation);
+          const cCool = checkStatus(d.cooling90m);
+          const cLpg = checkStatus(d.lpgCheck);
+          const cOven = checkStatus(d.ovenAndAcrylamide);
+          const cAlg = checkStatus(d.allergenSignposting);
+          const cClose = checkStatus(d.closingHygiene);
+          const cRecyc = checkStatus(d.walesCommercialRecycling);
+
+          if (cFit || cSep) lines.push(`- 48h Fit-to-Work & Kitchen Sep: ${cFit === 'Pass' && cSep !== 'ACTION' ? 'Pass' : 'Check Notes'}`);
+          if (cClean || cClose) lines.push(`- 2-Stage Jantex Clean (Open/Close): ${cClean === 'ACTION' || cClose === 'ACTION' ? 'Action' : 'Pass'}`);
+          if (cStock) lines.push(`- 3-Day Stock Labels & FIFO: ${cStock}`);
+          if (cCool) lines.push(`- Pre-Cook Rapid Cool (<=90m): ${cCool}`);
+          if (cLpg) lines.push(`- Outdoor LPG Soapy Leak Test: ${cLpg}`);
+          if (cOven) lines.push(`- >400°C Bake & Acrylamide Control: ${cOven}`);
+          if (cAlg) lines.push(`- Allergens, Cutter & <=4h Tubs: ${cAlg}`);
+          if (cRecyc) lines.push(`- Wales 2024 Waste Segregation: ${cRecyc}`);
+          colControls = lines.join('\n') || 'Standard daily checks verified';
         } else if (t === 'Delivery') {
-          colControls = `• Condition & Seals: ${d.condition || 'Pass'}\n• Allergen Label Checked: ${d.allergenCheck || 'Pass'}\n• Batch/Dates: ${d.dates || 'Logged'}`;
+          colControls = `- Packaging/Dates: ${d.condition || 'Pass'}\n- Allergen Label: ${d.allergenCheck || 'Verified'}\n- Traceability: ${d.traceability || d.dates || 'Logged'}\n- Decision: ${d.rejection || 'Accepted'}`;
         } else if (t === 'Probe Verification') {
-          colControls = `• Calibration Status: ${d.result || 'Accurate (Pass)'}\n• Action: ${d.correctiveAction || 'None required'}`;
+          colControls = `- Result: ${d.result || 'Pass (+/-1.0°C)'}\n- Action: ${d.correctiveAction || 'None required'}`;
         } else if (t === 'Cooking/Cooling') {
-          colControls = `• Cooling Outcome: ${d.outcome || 'Pass'}\n• Storage: ${d.storage || 'Covered in Fridge'}`;
+          colControls = `- Method: ${d.method || 'Shallow-Tray Cool'}\n- Outcome: ${d.outcome || 'Pass'}\n- Storage: ${d.storage || 'Fridge <=4°C (3-day label)'}`;
         } else if (t === 'Weekly Review') {
-          colControls = `• All Days Complete: ${d.missingDays || 'Yes'}\n• Safe Methods Verified: Pass`;
+          colControls = `- Logs Reviewed: ${d.recordsReviewed || 'All reviewed'}\n- Non-Trading Days: ${d.missingDays || 'Accounted for'}\n- Alarms/Exceptions: ${d.alarmsAndExceptions || 'Zero unresolved'}`;
         } else if (t === 'Problem/Action') {
-          colControls = `• Immediate Action: ${d.immediateAction || 'Resolved'}\n• Disposal: ${d.disposalOrIsolation || 'N/A'}`;
+          colControls = `- Immediate Action: ${d.immediateAction || 'Resolved'}\n- Disposal/Isolation: ${d.disposalOrIsolation || 'N/A'}\n- Prevention: ${d.followUp || 'Monitored'}`;
         }
 
-        // 5. Column: Exceptions, Actions & Notes
-        let colNotes = '';
-        const prob = (d.problems && d.problems !== 'None' && d.problems !== 'N/A') ? d.problems : null;
-        const corr = (d.correctiveAction && d.correctiveAction !== 'None' && d.correctiveAction !== 'N/A') ? d.correctiveAction : null;
+        const prob = (t === 'Problem/Action')
+          ? (d.whatHappened || 'Incident logged')
+          : ((d.problems && d.problems !== 'None' && d.problems !== 'N/A') ? d.problems : null);
+        const corr = (t !== 'Problem/Action' && d.correctiveAction && d.correctiveAction !== 'None' && d.correctiveAction !== 'N/A') ? d.correctiveAction : null;
         const userNotes = (d.notes && d.notes !== 'None' && d.notes !== 'N/A') ? d.notes : null;
 
         const noteParts = [];
-        if (prob) noteParts.push(`⚠️ Problem: ${prob}`);
-        if (corr) noteParts.push(`Action: ${corr}`);
+        if (prob) noteParts.push(`[EXCEPTION] ${prob}`);
+        if (corr) noteParts.push(`Corrective Action: ${corr}`);
         if (userNotes) noteParts.push(`Note: ${userNotes}`);
         if (r.amendments && r.amendments.length > 0) {
-          r.amendments.forEach(a => noteParts.push(`[Amend ${a.ukTimestamp}]: ${a.text}`));
+          r.amendments.forEach(a => noteParts.push(`[Signed Amendment ${a.ukTimestamp}]: ${a.text}`));
         }
-        colNotes = noteParts.length > 0 ? noteParts.join('\n') : 'All standards normal (No exceptions)';
+        const colNotes = noteParts.length > 0 ? noteParts.join('\n') : 'No exceptions - all critical limits met.';
+        const colSigner = `${r.signer || 'David Beeston'}\n${r.ukTimestamp || ''}`;
 
-        // 6. Column: Signer & Timestamp
-        const colSigner = `${r.signer}\n${r.ukTimestamp}`;
-
-        return [colDate, colType, colTemps, colControls, colNotes, colSigner];
+        return [
+          colDate,
+          colType,
+          sanitizeForPdf(colTemps),
+          sanitizeForPdf(colControls),
+          sanitizeForPdf(colNotes),
+          sanitizeForPdf(colSigner)
+        ];
       });
 
       doc.autoTable({
-        startY: 74,
-        margin: { left: 36, right: 36 },
-        head: [['Date & ID', 'Type & Shift', 'Temperatures / Readings', 'HACCP & SFBB Controls Verified', 'Exceptions, Actions & Notes', 'Signer & Timestamp']],
+        startY: 106,
+        margin: { left: 36, right: 36, bottom: 38 },
+        head: [['Date & ID', 'Record Type', 'Temperatures & Batch Info', 'HACCP & SFBB Controls Verified', 'Exceptions, Corrective Actions & Notes', 'Signed (UK)']],
         body: tableRows,
         styles: {
+          font: 'helvetica',
           fontSize: 7.5,
-          cellPadding: 5,
+          cellPadding: 5.5,
           overflow: 'linebreak',
-          lineColor: [226, 232, 240],
+          lineColor: [218, 226, 236],
           lineWidth: 0.5,
-          textColor: [30, 41, 59]
+          textColor: [30, 41, 59],
+          valign: 'top'
         },
         headStyles: {
-          fillColor: [94, 114, 228],
-          textColor: 255,
+          fillColor: [94, 24, 235],
+          textColor: [255, 255, 255],
           fontStyle: 'bold',
           fontSize: 8
         },
@@ -6636,21 +6895,26 @@
           fillColor: [248, 250, 254]
         },
         columnStyles: {
-          0: { cellWidth: 70 },
-          1: { cellWidth: 80 },
-          2: { cellWidth: 140 },
-          3: { cellWidth: 240 },
-          4: { cellWidth: 155 },
-          5: { cellWidth: 85 }
+          0: { cellWidth: 66, fontStyle: 'bold' },
+          1: { cellWidth: 84, fontStyle: 'bold' },
+          2: { cellWidth: 144 },
+          3: { cellWidth: 230 },
+          4: { cellWidth: 160 },
+          5: { cellWidth: 84 }
         },
-        didDrawPage: (data) => {
-          const str = `Page ${doc.internal.getNumberOfPages()} • The Wah Pizza Co. Private HACCP Diary • Retain for Cardiff SRS Inspection`;
-          doc.setFontSize(7.5);
-          doc.setTextColor(148, 163, 184);
-          doc.text(str, 36, doc.internal.pageSize.height - 18);
+        didParseCell: (data) => {
+          if (data.section === 'body' && data.column.index === 4) {
+            const raw = String(data.cell.raw || '');
+            if (raw.includes('[EXCEPTION]')) {
+              data.cell.styles.fillColor = [255, 245, 245];
+              data.cell.styles.textColor = [155, 28, 49];
+              data.cell.styles.fontStyle = 'bold';
+            }
+          }
         }
       });
 
+      addStandardPdfFooter(doc, 'The Wah Pizza Co. (Cardiff) - Immutable Signed HACCP & SFBB Diary Report - Retained for Cardiff Council SRS Inspection');
       return doc.output('arraybuffer');
     }
 
@@ -6659,8 +6923,281 @@
       if (recs.length === 0) return showToast('No records found in selected date range.', true);
 
       const pdfBytes = createRecordsPDFBytes(recs);
-      downloadBlob(new Blob([pdfBytes], { type: 'application/pdf' }), `Wah_Pizza_Records_${getUKDateISO()}.pdf`);
-      showToast(`Exported ${recs.length} formatted records to PDF report.`);
+      downloadBlob(new Blob([pdfBytes], { type: 'application/pdf' }), `Wah_Pizza_Signed_Diary_${getUKDateISO()}.pdf`);
+      showToast(`Exported ${recs.length} signed records to clean PDF report.`);
+    }
+
+    function exportDiaryTabPDF() {
+      const q = (document.getElementById('filter-search')?.value || '').toLowerCase();
+      const t = document.getElementById('filter-type')?.value || 'ALL';
+      const from = document.getElementById('filter-from')?.value || '';
+      const to = document.getElementById('filter-to')?.value || '';
+      const recs = (appState.records || []).filter(r => {
+        if (t !== 'ALL' && r.type !== t) return false;
+        if (from && r.dateISO < from) return false;
+        if (to && r.dateISO > to) return false;
+        if (q) {
+          const hay = (r.type + ' ' + r.id + ' ' + JSON.stringify(r.details) + ' ' + JSON.stringify(r.amendments)).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => a.dateISO.localeCompare(b.dateISO));
+      if (recs.length === 0) return showToast('No records match your current filter.', true);
+      const pdfBytes = createRecordsPDFBytes(recs);
+      downloadBlob(new Blob([pdfBytes], { type: 'application/pdf' }), `Wah_Pizza_Signed_Diary_${getUKDateISO()}.pdf`);
+      showToast(`Downloaded clean PDF report (${recs.length} signed records).`);
+    }
+
+    // Standalone Clean PDF #2: Written HACCP Plan, SFBB Safe Methods, Legal Register, Cleaning & COSHH Manual
+    function createHaccpManualPDFBytes() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+
+      drawStandardPdfBanner(
+        doc,
+        'THE WAH PIZZA CO. - WRITTEN HACCP PLAN & SFBB SAFE METHODS',
+        `Operator: David Beeston (Level 2 Certified) | Cardiff Home Pickup Pop-Up | Authority: Cardiff Council (SRS) | Generated: ${getUKTimestamp()}`
+      );
+
+      // Section 1: 10-Step Process Flow & CCP Table
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(36, 10, 94);
+      doc.text('1. 10-STEP HACCP PROCESS FLOW & CRITICAL CONTROL POINTS (REG 852/2004 ART. 5)', 36, 88);
+
+      const haccpSteps = [
+        ['1. Purchase & Intake (CCP 1)', 'Biological / Allergenic / Physical', 'Chilled <= 5°C target (<= 8°C legal max); intact packaging; in-date; allergen label checked; retain invoices (Reg 178/2002). Reject if >8°C or damaged.'],
+        ['2. Chilled & Dry Storage (CCP 2)', 'Pathogen growth / Cross-contamination', 'Domestic fridge <= 4°C (probed open & close). Commercial stock segregated; raw soil-bearing veg stored below cheese; lidded food-grade tubs with 3-day (Day+2) labels.'],
+        ['3. 24h Ambient Dough Proofing', 'Biological / Foreign body', 'Flour, Welsh Water mains potable water, salt (~2.8%) & yeast only (zero dairy/egg/meat). Low aw, pH drop (~4.8), covered food-grade trays (~18-22°C logged), >400°C bake.'],
+        ['4. Veg Prep & <=90m Cooling (CCP 3)', 'Soil pathogens / Spore outgrowth / C. botulinum', 'Wash veg in prep sink (never handwash sink). Shallow-tray cool pre-cooked mushrooms <= 90 mins to <= 4°C fridge. Zero ambient raw garlic/herb-in-oil infusions.'],
+        ['5. Make-Line Holding (<=4h Rule)', 'Time/temperature abuse during service', 'Small decanted chilled topping tubs held ambient for <= 4 hours max (Schedule 4 Hygiene Regs); never topped up onto old batches; discarded if >4 hours.'],
+        ['6. Allergen & Dairy-Free Control', 'Milk & Gluten cross-contact', '100% vegetarian kitchen. Dairy-free Marinara / allergy orders: handwash, clean bench, dedicated tomato ladle, clean peel, sanitised cutter wheel & labelled box lid.'],
+        ['7. Gozney Bake & Acrylamide (CCP 4)', 'Pathogen survival / Acrylamide (Reg 2017/2158)', 'Stone > 400°C (IR verified); pre-cooked toppings reheated >= 75°C core. Excess flour shaken off, stone brushed, active peel turning; heavily charred bases discarded.'],
+        ['8. Outdoor LPG, CO & Fire Safety', 'Gas leak / Fire / Carbon Monoxide (GSIUR 1998)', 'Strictly outdoor open-air operation (zero indoor/enclosed gazebo use); >=1m clearance; upright propane cylinder; BS EN 16436-1 hose (<5 yrs); soapy water test; fire blanket.'],
+        ['9. Boxing, Pickup & Wales FHRS', 'Packaging contamination / Allergen / FHRS', 'Virgin food-grade pizza boxes (Reg 1935/2004) stored dry off-floor; direct pickup (no hot-holding). Mandatory Wales FHRS rating displayed once inspected.'],
+        ['10. Two-Stage Clean, Staff & Waste', 'Cross-contamination / Norovirus / Waste Regs', '2-stage clean with single-use blue roll + Jantex BS EN 1276/13697 sanitiser (30s contact). 2nd handwash sink, >=60°C aprons, 48h sickness exclusion, Wales 2024 recycling.']
+      ];
+
+      doc.autoTable({
+        startY: 96,
+        margin: { left: 36, right: 36, bottom: 38 },
+        head: [['Process Step', 'Key Hazards Controlled', 'Critical Limits, Monitoring & Corrective Actions']],
+        body: haccpSteps.map(r => r.map(sanitizeForPdf)),
+        styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 4.5, lineColor: [218, 226, 236], lineWidth: 0.5, textColor: [30, 41, 59], valign: 'top' },
+        headStyles: { fillColor: [94, 24, 235], textColor: 255, fontStyle: 'bold', fontSize: 8 },
+        alternateRowStyles: { fillColor: [248, 250, 254] },
+        columnStyles: {
+          0: { cellWidth: 120, fontStyle: 'bold' },
+          1: { cellWidth: 115 },
+          2: { cellWidth: 288 }
+        }
+      });
+
+      // Section 2: Cleaning Schedule & COSHH Chemical Register
+      let nextY = doc.lastAutoTable.finalY + 18;
+      if (nextY > 680) { doc.addPage(); nextY = 40; }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(36, 10, 94);
+      doc.text('2. TWO-STAGE CLEANING SCHEDULE & COSHH CHEMICAL REGISTER (BS EN 1276 / EN 13697)', 36, nextY);
+
+      const cleanRows = (appState.cleaningSchedule || []).map(s => [
+        sanitizeForPdf(s.item),
+        sanitizeForPdf(s.frequency),
+        sanitizeForPdf(s.method),
+        sanitizeForPdf(s.product)
+      ]);
+
+      doc.autoTable({
+        startY: nextY + 8,
+        margin: { left: 36, right: 36, bottom: 38 },
+        head: [['Equipment / Area', 'Frequency', 'Two-Stage Cleaning Method', 'Approved Chemical']],
+        body: cleanRows,
+        styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 4.5, lineColor: [218, 226, 236], lineWidth: 0.5, textColor: [30, 41, 59] },
+        headStyles: { fillColor: [17, 143, 166], textColor: 255, fontStyle: 'bold', fontSize: 8 },
+        alternateRowStyles: { fillColor: [248, 250, 254] },
+        columnStyles: {
+          0: { cellWidth: 120, fontStyle: 'bold' },
+          1: { cellWidth: 95 },
+          2: { cellWidth: 198 },
+          3: { cellWidth: 110 }
+        }
+      });
+
+      let chemY = doc.lastAutoTable.finalY + 14;
+      if (chemY > 700) { doc.addPage(); chemY = 40; }
+      const chemRows = (appState.chemicals || []).map(c => [
+        sanitizeForPdf(c.product),
+        sanitizeForPdf(c.area),
+        sanitizeForPdf(c.dilution),
+        sanitizeForPdf(c.contactTime)
+      ]);
+
+      doc.autoTable({
+        startY: chemY,
+        margin: { left: 36, right: 36, bottom: 38 },
+        head: [['Chemical Product Name', 'Approved Surfaces', 'Verified Label Dilution', 'Verified Contact Time']],
+        body: chemRows,
+        styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 4.5, lineColor: [218, 226, 236], lineWidth: 0.5, textColor: [30, 41, 59] },
+        headStyles: { fillColor: [45, 160, 110], textColor: 255, fontStyle: 'bold', fontSize: 8 },
+        columnStyles: {
+          0: { cellWidth: 135, fontStyle: 'bold' },
+          1: { cellWidth: 140 },
+          2: { cellWidth: 120 },
+          3: { cellWidth: 128 }
+        }
+      });
+
+      // Section 3: Statutory Compliance & Document Vault Status
+      let docY = doc.lastAutoTable.finalY + 18;
+      if (docY > 680) { doc.addPage(); docY = 40; }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(36, 10, 94);
+      doc.text('3. ACTIVE COMPLIANCE DOCUMENT VAULT & STATUTORY EVIDENCE INDEX', 36, docY);
+
+      const vaultRows = (appState.documents || []).filter(d => !d.archived).map(d => [
+        sanitizeForPdf(d.id),
+        sanitizeForPdf(d.title),
+        sanitizeForPdf(d.category),
+        sanitizeForPdf(d.expiry)
+      ]);
+
+      doc.autoTable({
+        startY: docY + 8,
+        margin: { left: 36, right: 36, bottom: 38 },
+        head: [['Doc ID', 'Document / Certificate Title', 'Category', 'Current Status / Review Date']],
+        body: vaultRows,
+        styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 4.5, lineColor: [218, 226, 236], lineWidth: 0.5, textColor: [30, 41, 59] },
+        headStyles: { fillColor: [50, 50, 93], textColor: 255, fontStyle: 'bold', fontSize: 8 },
+        alternateRowStyles: { fillColor: [248, 250, 254] },
+        columnStyles: {
+          0: { cellWidth: 50, fontStyle: 'bold' },
+          1: { cellWidth: 215, fontStyle: 'bold' },
+          2: { cellWidth: 118 },
+          3: { cellWidth: 140 }
+        }
+      });
+
+      addStandardPdfFooter(doc, 'The Wah Pizza Co. (Cardiff) - Written HACCP Plan, SFBB Safe Methods & COSHH Manual');
+      return doc.output('arraybuffer');
+    }
+
+    function exportHaccpManualPDF() {
+      const pdfBytes = createHaccpManualPDFBytes();
+      downloadBlob(new Blob([pdfBytes], { type: 'application/pdf' }), `Wah_Pizza_HACCP_And_Safe_Methods_${getUKDateISO()}.pdf`);
+      showToast('Downloaded clean HACCP & Safe Methods Manual PDF.');
+    }
+
+    // Standalone Clean PDF #3: 14 UK Regulated Allergens Matrix & Verified Ingredient Register
+    function createAllergensPDFBytes() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+
+      drawStandardPdfBanner(
+        doc,
+        'THE WAH PIZZA CO. - 14 UK REGULATED ALLERGENS MENU MATRIX',
+        `Food Information (Wales) Regulations 2014 | Shared Kitchen Handling Wheat Gluten & Milk | Generated: ${getUKTimestamp()}`
+      );
+
+      const shortHeaders = [
+        'Menu Item & Recipe Notes',
+        'Gluten', 'Crust.', 'Eggs', 'Fish', 'Peanuts', 'Soya', 'Milk',
+        'Nuts', 'Celery', 'Mustard', 'Sesame', 'Sulphit.', 'Lupin', 'Mollusc'
+      ];
+
+      const matrixBody = (appState.menuAllergens || []).map(item => {
+        const titleCell = sanitizeForPdf(`${item.pizza}${item.notes ? '\n' + item.notes : ''}`);
+        const algCells = UK_14_ALLERGENS.map(a => {
+          if ((item.contains || []).includes(a)) return 'CONTAINS';
+          if ((item.mayContain || []).includes(a)) return 'MAY';
+          return '-';
+        });
+        return [titleCell, ...algCells];
+      });
+
+      doc.autoTable({
+        startY: 82,
+        margin: { left: 36, right: 36, bottom: 38 },
+        head: [shortHeaders],
+        body: matrixBody,
+        styles: {
+          font: 'helvetica',
+          fontSize: 6.8,
+          cellPadding: 3.5,
+          lineColor: [218, 226, 236],
+          lineWidth: 0.5,
+          textColor: [30, 41, 59],
+          halign: 'center',
+          valign: 'middle',
+          overflow: 'linebreak'
+        },
+        headStyles: {
+          fillColor: [94, 24, 235],
+          textColor: 255,
+          fontStyle: 'bold',
+          fontSize: 6.8
+        },
+        columnStyles: {
+          0: { cellWidth: 176, halign: 'left', fontStyle: 'bold' }
+        },
+        didParseCell: (data) => {
+          if (data.section === 'body' && data.column.index > 0) {
+            if (data.cell.raw === 'CONTAINS') {
+              data.cell.styles.fillColor = [245, 54, 92];
+              data.cell.styles.textColor = [255, 255, 255];
+              data.cell.styles.fontStyle = 'bold';
+            } else if (data.cell.raw === 'MAY') {
+              data.cell.styles.fillColor = [251, 99, 64];
+              data.cell.styles.textColor = [255, 255, 255];
+              data.cell.styles.fontStyle = 'bold';
+            } else {
+              data.cell.styles.textColor = [180, 190, 205];
+            }
+          }
+        }
+      });
+
+      let ingY = doc.lastAutoTable.finalY + 18;
+      if (ingY > 470) { doc.addPage(); ingY = 40; }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(36, 10, 94);
+      doc.text('VERIFIED SUPPLIER INGREDIENT & ALLERGEN LABEL REGISTER', 36, ingY);
+
+      const ingRows = (appState.ingredientRegister || []).map(ing => [
+        sanitizeForPdf(ing.name),
+        sanitizeForPdf(ing.supplier),
+        sanitizeForPdf(ing.contains),
+        sanitizeForPdf(ing.mayContain),
+        sanitizeForPdf(`Verified (${ing.reviewDate || ''})`)
+      ]);
+
+      doc.autoTable({
+        startY: ingY + 8,
+        margin: { left: 36, right: 36, bottom: 38 },
+        head: [['Ingredient / Group', 'Approved Supplier', 'Contains (14 UK Allergens)', 'May Contain / Cross-Contact', 'Verification Status']],
+        body: ingRows,
+        styles: { font: 'helvetica', fontSize: 7.5, cellPadding: 4.5, lineColor: [218, 226, 236], lineWidth: 0.5, textColor: [30, 41, 59] },
+        headStyles: { fillColor: [50, 50, 93], textColor: 255, fontStyle: 'bold', fontSize: 8 },
+        alternateRowStyles: { fillColor: [248, 250, 254] },
+        columnStyles: {
+          0: { cellWidth: 200, fontStyle: 'bold' },
+          1: { cellWidth: 105 },
+          2: { cellWidth: 165 },
+          3: { cellWidth: 185 },
+          4: { cellWidth: 114 }
+        }
+      });
+
+      addStandardPdfFooter(doc, 'The Wah Pizza Co. (Cardiff) - 14 UK Allergens Declaration & Supplier Evidence - Prepared in a kitchen handling Wheat Gluten & Milk');
+      return doc.output('arraybuffer');
+    }
+
+    function exportAllergensPDF() {
+      const pdfBytes = createAllergensPDFBytes();
+      downloadBlob(new Blob([pdfBytes], { type: 'application/pdf' }), `Wah_Pizza_14_Allergens_Matrix_${getUKDateISO()}.pdf`);
+      showToast('Downloaded clean 14-Allergens Matrix PDF.');
     }
 
     /********************************************************************
@@ -6671,8 +7208,8 @@
       if (box) {
         box.innerHTML = appState.documents.filter(d => !d.archived).map(d => `
           <label style="display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:0.84rem; cursor:pointer;">
-            <input type="checkbox" class="pack-doc-cb" value="${d.id}" checked>
-            <span><strong>${d.title}</strong> (${d.category}) — <em>${d.expiry}</em></span>
+            <input type="checkbox" class="pack-doc-cb" value="${escapeHtml(d.id)}" checked>
+            <span><strong>${escapeHtml(d.title)}</strong> (${escapeHtml(d.category)}) — <em>${escapeHtml(d.expiry)}</em></span>
           </label>
         `).join('');
       }
@@ -6684,22 +7221,23 @@
           ? `<tr><td colspan="6" style="color:var(--argon-muted);">No inspection links created yet.</td></tr>`
           : appState.ehoLinks.map(l => {
               const badgeClass = l.status === 'Active' ? 'badge-success' : (l.status === 'Revoked' ? 'badge-danger' : 'badge-warning');
-              const shareUrl = `${baseUrl}?eho=${l.token}`;
+              const shareUrl = `${baseUrl}?eho=${encodeURIComponent(l.token)}`;
               return `
                 <tr>
                   <td>
-                    <strong>${l.token}</strong>
-                    <div style="font-size:0.75rem; color:var(--argon-muted);">${l.label}</div>
-                    <div style="font-size:0.7rem; font-family:monospace; color:var(--argon-primary); word-break:break-all;">?eho=${l.token}</div>
+                    <strong>${escapeHtml(l.token)}</strong>
+                    <div style="font-size:0.75rem; color:var(--argon-muted);">${escapeHtml(l.label)}</div>
+                    <div style="font-size:0.7rem; font-family:monospace; color:var(--argon-primary); word-break:break-all;">?eho=${escapeHtml(l.token)}</div>
                   </td>
-                  <td>${l.createdUK}</td>
-                  <td>${l.expiresUK}</td>
-                  <td><span class="badge ${badgeClass}">${l.status}</span></td>
-                  <td>${l.lastOpenedUK || 'Never opened'} (${l.openCount}x)</td>
+                  <td>${escapeHtml(l.createdUK)}</td>
+                  <td>${escapeHtml(l.expiresUK)}</td>
+                  <td><span class="badge ${badgeClass}">${escapeHtml(l.status)}</span></td>
+                  <td>${escapeHtml(l.lastOpenedUK || 'Never opened')} (${l.openCount || 0}x)</td>
                   <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button class="btn btn-sm btn-info" onclick="openEhoReadOnlyInspection('${l.token}')">👁️ Open EHO View</button>
-                    <button class="btn btn-sm btn-secondary" onclick="copyEhoUrl('${shareUrl}')">📋 Copy Link</button>
-                    ${l.status === 'Active' ? `<button class="btn btn-sm btn-danger" onclick="revokeEhoInspectionLink('${l.token}')">Revoke</button>` : ''}
+                    <button type="button" class="btn btn-sm btn-info" onclick="openEhoReadOnlyInspection('${escapeHtml(l.token)}')">👁️ Preview</button>
+                    <button type="button" class="btn btn-sm btn-secondary" onclick="copyEhoUrl('${escapeHtml(shareUrl)}')">📋 Copy</button>
+                    <button type="button" class="btn btn-sm btn-primary" onclick="shareEhoUrl('${escapeHtml(shareUrl)}', '${escapeHtml(l.token)}')">📲 Share</button>
+                    ${l.status === 'Active' ? `<button type="button" class="btn btn-sm btn-danger" onclick="revokeEhoInspectionLink('${escapeHtml(l.token)}')">Revoke</button>` : ''}
                   </td>
                 </tr>
               `;
@@ -6710,16 +7248,56 @@
       if (auditBox) {
         auditBox.innerHTML = appState.ehoAuditLog.length === 0
           ? `<div>No EHO link events logged yet.</div>`
-          : appState.ehoAuditLog.map(e => `<div>[${e.ukTimestamp}] <strong>${e.event}</strong> — Token: ${e.token} (${e.detail})</div>`).join('');
+          : appState.ehoAuditLog.map(e => `<div>[${escapeHtml(e.ukTimestamp)}] <strong>${escapeHtml(e.event)}</strong> — Token: ${escapeHtml(e.token)} (${escapeHtml(e.detail)})</div>`).join('');
+      }
+    }
+
+    function copyTextReliable(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopyText(text, successMsg));
+      } else {
+        fallbackCopyText(text, successMsg);
+      }
+    }
+
+    function fallbackCopyText(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Link: ' + text);
       }
     }
 
     function copyEhoUrl(url) {
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => showToast('Copied EHO Inspection Link to clipboard.'));
-      } else {
-        showToast('Share URL: ' + url);
+      copyTextReliable(url, 'Copied EHO Inspection Link to clipboard.');
+    }
+
+    async function shareEhoUrl(url, token) {
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `The Wah Pizza Co. — Cardiff EHO Inspection Pass (${token})`,
+            text: `Read-only Food Safety, HACCP & Signed Temperature Diary pass (${token}) for The Wah Pizza Co. (Cardiff):`,
+            url
+          });
+          showToast('Opened device Share Sheet for EHO link.');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
       }
+      copyTextReliable(url, `Copied EHO Link (${token}) to clipboard.`);
     }
 
     function getSelectedPackDocs() {
@@ -6734,10 +7312,12 @@
       const previewEl = document.getElementById('pack-preview-area');
       previewEl.style.display = 'block';
       previewEl.innerHTML = `
-        <h4 style="margin:0 0 8px 0; color:var(--argon-heading);">📦 Document & Report Pack Preview (Generated ${getUKTimestamp()})</h4>
-        <ul style="margin:0; padding-left:18px; font-size:0.85rem;">
-          ${selectedDocs.map(d => `<li><strong>Document:</strong> ${d.title} (${d.category}) — Status: ${d.expiry}</li>`).join('')}
-          ${incRecs ? `<li><strong>Attached Records Report:</strong> ${recs.length} signed records included (PDF & CSV generated inside pack)</li>` : `<li><em>No records report included</em></li>`}
+        <h4 style="margin:0 0 8px 0; color:var(--argon-heading);">📦 Document &amp; PDF Report Pack Preview (Generated ${escapeHtml(getUKTimestamp())})</h4>
+        <ul style="margin:0; padding-left:18px; font-size:0.85rem; line-height:1.5;">
+          <li><strong>Formatted PDF Manual:</strong> <code>reports/Wah_Pizza_HACCP_And_Safe_Methods.pdf</code> (Auto-generated)</li>
+          <li><strong>Formatted Allergen PDF:</strong> <code>reports/Wah_Pizza_14_Allergens_Matrix.pdf</code> (Auto-generated)</li>
+          ${incRecs ? `<li><strong>Signed Diary Report:</strong> ${recs.length} signed records in PDF &amp; Excel-ready CSV</li>` : `<li><em>Signed Diary Report: Not selected</em></li>`}
+          ${selectedDocs.map(d => `<li><strong>Vault Document:</strong> ${escapeHtml(d.title)} (${escapeHtml(d.category)}) — <em>${escapeHtml(d.expiry)}</em></li>`).join('')}
         </ul>
       `;
     }
@@ -6749,26 +7329,37 @@
       const recs = incRecs ? getFilteredRecordsForExport() : [];
 
       let summaryLines = [
-        'THE WAH PIZZA CO. — COMPLIANCE DOCUMENT & REPORT PACK',
+        'THE WAH PIZZA CO. — CARDIFF COUNCIL (SRS) COMPLIANCE DOCUMENT & REPORT PACK',
         `Generated (Europe/London): ${getUKTimestamp()}`,
-        `Operator: David Beeston (Cardiff Home Pickup Pop-Up)`,
+        `Operator: David Beeston (Home Pickup Pop-Up, Cardiff, Wales)`,
         '',
-        'INCLUDED DOCUMENTS:'
+        'AUTO-GENERATED FORMATTED PDF MANUALS:'
       ];
 
-      selectedDocs.forEach(d => {
-        summaryLines.push(`- ${d.title} [${d.category}] (${d.expiry}) -> File: documents/${d.fileName}`);
-        const base64Data = (d.fileDataUrl || '').split(',')[1] || utf8ToBase64(d.title);
-        zip.file(`documents/${d.fileName}`, base64Data, { base64: true });
-      });
+      // Always include clean PDFs of the Written HACCP Manual & 14-Allergen Matrix
+      const haccpPdf = createHaccpManualPDFBytes();
+      const algPdf = createAllergensPDFBytes();
+      zip.file(`reports/Wah_Pizza_HACCP_And_Safe_Methods_${getUKDateISO()}.pdf`, haccpPdf);
+      zip.file(`reports/Wah_Pizza_14_Allergens_Matrix_${getUKDateISO()}.pdf`, algPdf);
+      summaryLines.push(`- reports/Wah_Pizza_HACCP_And_Safe_Methods_${getUKDateISO()}.pdf`);
+      summaryLines.push(`- reports/Wah_Pizza_14_Allergens_Matrix_${getUKDateISO()}.pdf`);
 
       if (incRecs && recs.length > 0) {
         const pdfBytes = createRecordsPDFBytes(recs);
         const csvStr = generateRecordsCSVString(recs);
-        zip.file(`records_report/Wah_Pizza_Records_Report_${getUKDateISO()}.pdf`, pdfBytes);
-        zip.file(`records_report/Wah_Pizza_Records_Report_${getUKDateISO()}.csv`, csvStr);
-        summaryLines.push('', `INCLUDED RECORDS REPORT: ${recs.length} signed records (PDF & CSV).`);
+        zip.file(`reports/Wah_Pizza_Signed_Diary_${getUKDateISO()}.pdf`, pdfBytes);
+        zip.file(`reports/Wah_Pizza_Signed_Diary_${getUKDateISO()}.csv`, csvStr);
+        summaryLines.push(`- reports/Wah_Pizza_Signed_Diary_${getUKDateISO()}.pdf (${recs.length} signed records)`);
+        summaryLines.push(`- reports/Wah_Pizza_Signed_Diary_${getUKDateISO()}.csv`);
       }
+
+      summaryLines.push('', `INCLUDED VAULT DOCUMENTS (${selectedDocs.length}):`);
+      selectedDocs.forEach(d => {
+        const safeFile = `${d.id}_${(d.fileName || 'document.txt').replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+        summaryLines.push(`- ${d.title} [${d.category}] (${d.expiry}) -> documents/${safeFile}`);
+        const base64Data = (d.fileDataUrl || '').split(',')[1] || utf8ToBase64(d.title);
+        zip.file(`documents/${safeFile}`, base64Data, { base64: true });
+      });
 
       zip.file('PACK_MANIFEST_SUMMARY.txt', summaryLines.join('\r\n'));
       return await zip.generateAsync({ type: 'blob' });
@@ -6896,10 +7487,34 @@
       showToast(`EHO Link ${token} immediately revoked.`);
     }
 
-    function openEhoReadOnlyInspection(token) {
-      checkEhoLinkExpirations();
-      const link = appState.ehoLinks.find(l => l.token === token);
+    let wasOwnerBeforeEhoPreview = false;
+
+    async function openEhoReadOnlyInspection(rawToken) {
+      const token = String(rawToken || '').trim().toUpperCase();
+      if (!token) return;
+
       const errEl = document.getElementById('gate-eho-error') || document.getElementById('auth-modal-error-box');
+      if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+
+      checkEhoLinkExpirations();
+      let link = appState.ehoLinks.find(l => String(l.token || '').toUpperCase() === token);
+
+      // If token is not in local storage yet (e.g. Inspector opening a newly shared link on their own device),
+      // pull the latest production state from Cloud Firestore first before validating!
+      if (!link) {
+        try {
+          const remoteState = await loadStateViaRest();
+          if (remoteState && remoteState.records) {
+            appState = sanitizeAndMergeState(remoteState);
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+            checkEhoLinkExpirations();
+            refreshAllUI();
+            link = appState.ehoLinks.find(l => String(l.token || '').toUpperCase() === token);
+          }
+        } catch (syncErr) {
+          console.warn('Cloud token lookup note:', syncErr);
+        }
+      }
 
       if (!link) {
         const msg = `Invalid inspection token "${token}". Please check the token provided by David Beeston.`;
@@ -6915,17 +7530,20 @@
 
       link.openCount = (link.openCount || 0) + 1;
       link.lastOpenedUK = getUKTimestamp();
-      logEhoEvent('OPENED', token, `Read-Only EHO View accessed (Open #${link.openCount})`);
+      logEhoEvent('OPENED', link.token, `Read-Only EHO View accessed (Open #${link.openCount})`);
+      if (isOwnerSessionActive) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+      }
 
+      wasOwnerBeforeEhoPreview = isOwnerSessionActive;
       activeEhoSession = link;
       isOwnerSessionActive = false;
-      try { sessionStorage.removeItem('wah_owner_session'); } catch (e) {}
       updateAuthUI();
       document.getElementById('eho-banner').style.display = 'flex';
       document.getElementById('eho-banner-meta').textContent =
         `Token: ${link.token} (${link.label}) • Expires: ${link.expiresUK} • Private Contact Details Redacted • Editing/Deleting Disabled`;
       switchMainTab('records');
-      showToast(`Entered Read-Only EHO Inspection Mode (${token}).`);
+      showToast(`Entered Read-Only EHO Inspection Mode (${link.token}).`);
     }
 
     function exitEhoView() {
@@ -6934,9 +7552,11 @@
         window.history.replaceState({}, document.title, window.location.pathname);
       }
       document.getElementById('eho-banner').style.display = 'none';
-      if (isOwnerSessionActive) {
-        document.body.classList.remove('eho-readonly');
-        document.body.classList.remove('app-locked');
+      if (wasOwnerBeforeEhoPreview || checkExistingOwnerSession()) {
+        wasOwnerBeforeEhoPreview = false;
+        isOwnerSessionActive = true;
+        try { sessionStorage.setItem('wah_owner_session', 'active'); } catch (e) {}
+        updateAuthUI();
         switchMainTab('system');
         showToast('Returned to Owner Management View.');
       } else {
@@ -6953,12 +7573,14 @@
       const ukNow = getUKTimestamp();
 
       const cleanBackupPayload = {
-        backupSchemaVersion: '3.7-clean-header-argon-uk',
+        backupSchemaVersion: '3.9-complete-regulatory-uk',
         generatedAtUK: ukNow,
-        securityNotice: 'Passwords, session secrets, and access tokens are strictly excluded.',
-        restoreNotice: 'Independent evidence archive. Use the built-in JSON Restore button in System settings, or inspect the standalone CSV/JSON/Document files directly.',
+        securityNotice: 'Passwords, session secrets, and OAuth tokens are strictly excluded.',
+        restoreNotice: 'Independent evidence archive. Use the built-in JSON Restore button in System settings to restore complete state, or open the standalone PDF/CSV/JSON files directly.',
         businessProfile: appState.businessProfile,
         records: appState.records,
+        documents: appState.documents,
+        gallery: appState.gallery,
         documentsMetadata: appState.documents.map(d => ({
           id: d.id, title: d.title, category: d.category, expiry: d.expiry, fileName: d.fileName, archived: !!d.archived
         })),
@@ -6976,11 +7598,15 @@
 
       zip.file('data/complete_records_and_config.json', JSON.stringify(cleanBackupPayload, null, 2));
       zip.file('data/all_signed_records.csv', generateRecordsCSVString(appState.records));
+      zip.file('reports/Wah_Pizza_Signed_Diary.pdf', createRecordsPDFBytes(appState.records));
+      zip.file('reports/Wah_Pizza_HACCP_And_Safe_Methods.pdf', createHaccpManualPDFBytes());
+      zip.file('reports/Wah_Pizza_14_Allergens_Matrix.pdf', createAllergensPDFBytes());
       zip.file('data/controlled_allergen_cleaning_and_chemical_evidence.json', JSON.stringify(cleanBackupPayload.builtInEvidence, null, 2));
 
       appState.documents.forEach(d => {
+        const safeDocName = `${d.id}_${(d.fileName || 'record.txt').replace(/[^a-zA-Z0-9._-]/g, '_')}`;
         const b64 = (d.fileDataUrl || '').split(',')[1] || utf8ToBase64(d.title);
-        zip.file(`uploaded_documents/${d.fileName || (d.id + '.txt')}`, b64, { base64: true });
+        zip.file(`uploaded_documents/${safeDocName}`, b64, { base64: true });
       });
 
       appState.gallery.forEach(g => {
@@ -7003,13 +7629,13 @@
           chemicalRegisterItems: appState.chemicals.length
         },
         excludedSensitiveItems: ['passwords', 'session_secrets', 'oauth_access_tokens', 'private_auth_keys'],
-        independentEvidenceStatement: 'This archive contains standalone human-readable CSV/PDF/JSON records and original evidence files. It can be restored directly via the app JSON Restore feature or inspected independently without proprietary software.'
+        independentEvidenceStatement: 'This archive contains standalone human-readable PDF/CSV/JSON records and original evidence files. It can be restored directly via the app JSON Restore feature or inspected independently without proprietary software.'
       };
       zip.file('manifest.json', JSON.stringify(manifest, null, 2));
 
       const blob = await zip.generateAsync({ type: 'blob' });
       downloadBlob(blob, `Wah_Pizza_Complete_Owner_Backup_${getUKDateISO()}.zip`);
-      showToast('Complete Owner Backup (.ZIP) generated & downloaded.');
+      showToast('Complete Owner Backup (.ZIP with all PDFs, CSV & JSON) downloaded.');
     }
 
     function restoreFromBackupJson(event) {
@@ -7027,6 +7653,15 @@
             return showToast('Invalid backup JSON file: missing records array.', true);
           }
           appState.records = parsed.records;
+          if (parsed.businessProfile) {
+            appState.businessProfile = { ...appState.businessProfile, ...parsed.businessProfile };
+          }
+          if (Array.isArray(parsed.documents)) {
+            appState.documents = parsed.documents;
+          }
+          if (Array.isArray(parsed.gallery)) {
+            appState.gallery = parsed.gallery;
+          }
           if (parsed.builtInEvidence?.uk14AllergensMenuMatrix) {
             appState.menuAllergens = parsed.builtInEvidence.uk14AllergensMenuMatrix;
           }
@@ -7040,9 +7675,11 @@
             appState.chemicals = parsed.builtInEvidence.cleaningAndChemicalsRegister;
           }
           saveState();
-          showToast(`Successfully restored ${parsed.records.length} signed records from backup JSON.`);
+          showToast(`Successfully restored ${parsed.records.length} signed records & full evidence state from backup JSON.`);
         } catch (err) {
           showToast('Restore failed: Invalid JSON format.', true);
+        } finally {
+          event.target.value = '';
         }
       };
       reader.readAsText(file);
